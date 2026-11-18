@@ -8,15 +8,15 @@ package_id: S32K144_LQFP100
 mcu_data: s32sdk_s32k1xx_rtm_401
 processor_version: 0.0.0
 pin_labels:
-- {pin_num: '50', pin_signal: PTC12, label: KEY1}
-- {pin_num: '49', pin_signal: PTC13, label: KEY2}
-- {pin_num: '48', pin_signal: PTB2, label: KEY3}
-- {pin_num: '47', pin_signal: PTB3, label: KEY4}
-- {pin_num: '46', pin_signal: PTC14, label: KEY5}
-- {pin_num: '21', pin_signal: PTD16, label: LED_BLUE}
-- {pin_num: '22', pin_signal: PTD15, label: LED_GREEN}
-- {pin_num: '4', pin_signal: PTD0, label: LED_YELLOW}
-- {pin_num: '3', pin_signal: PTD1, label: LED_RED}
+- {pin_num: '50', pin_signal: PTC12, label: KEY1, identifier: KEY1}
+- {pin_num: '49', pin_signal: PTC13, label: KEY2, identifier: KEY2}
+- {pin_num: '48', pin_signal: PTB2, label: KEY3, identifier: KEY3}
+- {pin_num: '47', pin_signal: PTB3, label: KEY4, identifier: KEY4}
+- {pin_num: '46', pin_signal: PTC14, label: KEY5, identifier: KEY5}
+- {pin_num: '21', pin_signal: PTD16, label: LED_BLUE, identifier: LED_BLUE}
+- {pin_num: '22', pin_signal: PTD15, label: LED_GREEN, identifier: LED_GREEN}
+- {pin_num: '4', pin_signal: PTD0, label: LED_YELLOW, identifier: LED_YELLOW}
+- {pin_num: '3', pin_signal: PTD1, label: LED_RED, identifier: LED_RED}
 - {pin_num: '79', pin_signal: PTA0, label: light5, identifier: LED_BLUE;light;light5}
 - {pin_num: '69', pin_signal: PTD4, label: light3, identifier: light4;light3}
 - {pin_num: '70', pin_signal: PTD3, label: light1, identifier: light3;light1}
@@ -78,6 +78,8 @@ BOARD_InitPins:
   - {pin_num: '72', peripheral: LPI2C0, signal: 'scl, scl', pin_signal: PTA3, identifier: scl}
   - {pin_num: '73', peripheral: LPI2C0, signal: 'sda, sda', pin_signal: PTA2}
   - {pin_num: '68', peripheral: PORTB, signal: 'port, 12', pin_signal: PTB12, direction: OUTPUT}
+  - {pin_num: '9', peripheral: CAN0, signal: 'rxd, rxd', pin_signal: PTE4}
+  - {pin_num: '8', peripheral: CAN0, signal: 'txd, txd', pin_signal: PTE5}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 /* clang-format on */
@@ -436,6 +438,32 @@ pin_settings_config_t g_pin_mux_InitConfigArr0[NUM_OF_CONFIGURED_PINS0] = {
         .direction       = GPIO_OUTPUT_DIRECTION,
         .digitalFilter   = false,
         .initValue       = 0U,
+    },
+    {
+        .base            = PORTE,
+        .pinPortIdx      = 4U,
+        .pullConfig      = PORT_INTERNAL_PULL_NOT_ENABLED,
+        .driveSelect     = PORT_LOW_DRIVE_STRENGTH,
+        .passiveFilter   = false,
+        .mux             = PORT_MUX_ALT5,
+        .pinLock         = false,
+        .intConfig       = PORT_DMA_INT_DISABLED,
+        .clearIntFlag    = false,
+        .gpioBase        = NULL,
+        .digitalFilter   = false,
+    },
+    {
+        .base            = PORTE,
+        .pinPortIdx      = 5U,
+        .pullConfig      = PORT_INTERNAL_PULL_NOT_ENABLED,
+        .driveSelect     = PORT_LOW_DRIVE_STRENGTH,
+        .passiveFilter   = false,
+        .mux             = PORT_MUX_ALT5,
+        .pinLock         = false,
+        .intConfig       = PORT_DMA_INT_DISABLED,
+        .clearIntFlag    = false,
+        .gpioBase        = NULL,
+        .digitalFilter   = false,
     },
 };
 /***********************************************************************************************************************

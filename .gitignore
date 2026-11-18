@@ -66,3 +66,6 @@ Release_FLASH/
 Release_RAM/
 # IDE 配置目录
 .settings/
+
+# CAN learning command-line build
+build_can/
