@@ -1,3 +1,6 @@
+## test 分支：UDS TP
+已加入 ISO-TP 与 FlexCAN 适配，入口见 docs/UDS-TP.md；main 已改为正常总线模式。以下第一课回环说明属于历史基线。
+
 # S32K144 CAN 学习工程 · 第 1 课
 
 当前阶段：裸机 CAN 内部回环。目标是理解一帧 CAN 的发送、接收和内容校验。

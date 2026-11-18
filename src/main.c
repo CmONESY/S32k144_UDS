@@ -1,42 +1,30 @@
-/* 绗竴璇撅細瑁告満 CAN 鍐呴儴鍥炵幆銆傚厛杩愯锛屽啀鍦ㄨ皟璇曞櫒涓瀵熷叏灞�鍙橀噺銆� */
 #include "main.h"
 #include "interrupt_manager.h"
 
 volatile status_t g_board_status = STATUS_SUCCESS;
 #include "osif.h"
+#include "boot_tp.h"
 
-flexcan_msgbuff_t g_can_rx;
-
-void can_send(void)
-{
-	flexcan_data_info_t can_str={0};
-		can_str.data_length=8U;
-		can_str.msg_id_type=FLEXCAN_MSG_ID_STD;
-		const uint8_t can_data[8]={0x02,0x31,0x53,0x60,0x88,0xff,0xff,0xff};
-		FLEXCAN_DRV_ConfigTxMb(INST_FLEXCAN_CONFIG_1,2U,&can_str,0x123U);
-	FLEXCAN_DRV_SendBlocking(INST_FLEXCAN_CONFIG_1, 2U, &can_str, 0x123U, can_data, 100U);
-}
 int main(void)
 {
     clock_init();
     lpit_init();
     can0_init();
-    FLEXCAN_DRV_Receive(INST_FLEXCAN_CONFIG_1, 1U, &g_can_rx);
-    can_send();
+    if (g_board_status == STATUS_SUCCESS)
+        g_board_status = boot_tp_init() ? STATUS_SUCCESS : STATUS_ERROR;
+
     for (;;)
     {
+        if (g_board_status == STATUS_SUCCESS) boot_tp_poll();
         key();
     }
 }
 void can0_init(void)
 {
-	FLEXCAN_DRV_Init(INST_FLEXCAN_CONFIG_1, &flexcanState0, &flexcanInitConfig0);
-	flexcan_data_info_t rx_info = {0};
-	rx_info.msg_id_type = FLEXCAN_MSG_ID_STD;
-	rx_info.data_length = 8U;
-	FLEXCAN_DRV_ConfigRxMb(INST_FLEXCAN_CONFIG_1, 1U, &rx_info, 0x123);
+    flexcan_user_config_t config = flexcanInitConfig0;
+    config.flexcanMode = FLEXCAN_NORMAL_MODE;
+    g_board_status = FLEXCAN_DRV_Init(INST_FLEXCAN_CONFIG_1, &flexcanState0, &config);
 }
-
 void lpit0(void)
 {
 	LPIT_DRV_ClearInterruptFlagTimerChannels(INST_LPIT_CONFIG_1, 1<<0);
