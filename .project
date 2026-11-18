@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <projectDescription>
 	<name>Test</name>
-	<comment></comment>
+	<comment>
+  </comment>
 	<projects>
 	</projects>
 	<buildSpec>
@@ -38,6 +39,11 @@
 			<name>doc/SDK/platform/drivers/src/edma/doxygen/edma_driver.dox</name>
 			<type>1</type>
 			<locationURI>s32sdk_s32k1xx_rtm_401/platform/drivers/src/edma/doxygen/edma_driver.dox</locationURI>
+		</link>
+		<link>
+			<name>doc/SDK/platform/drivers/src/flexcan/doxygen/flexcan_driver.dox</name>
+			<type>1</type>
+			<locationURI>s32sdk_s32k1xx_rtm_401/platform/drivers/src/flexcan/doxygen/flexcan_driver.dox</locationURI>
 		</link>
 		<link>
 			<name>doc/SDK/platform/drivers/src/ftm/doxygen/ftm_driver.dox</name>

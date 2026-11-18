@@ -26,15 +26,22 @@
             <processor_version>0.0.0</processor_version>
             <power_domains/>
             <pin_labels>
-               <pin_label pin_num="50" pin_signal="PTC12" label="KEY1"/>
-               <pin_label pin_num="49" pin_signal="PTC13" label="KEY2"/>
-               <pin_label pin_num="48" pin_signal="PTB2" label="KEY3"/>
-               <pin_label pin_num="47" pin_signal="PTB3" label="KEY4"/>
-               <pin_label pin_num="46" pin_signal="PTC14" label="KEY5"/>
-               <pin_label pin_num="21" pin_signal="PTD16" label="LED_BLUE"/>
-               <pin_label pin_num="22" pin_signal="PTD15" label="LED_GREEN"/>
-               <pin_label pin_num="4" pin_signal="PTD0" label="LED_YELLOW"/>
-               <pin_label pin_num="3" pin_signal="PTD1" label="LED_RED"/>
+               <pin_label pin_num="50" pin_signal="PTC12" label="KEY1" identifier="KEY1"/>
+               <pin_label pin_num="49" pin_signal="PTC13" label="KEY2" identifier="KEY2"/>
+               <pin_label pin_num="48" pin_signal="PTB2" label="KEY3" identifier="KEY3"/>
+               <pin_label pin_num="47" pin_signal="PTB3" label="KEY4" identifier="KEY4"/>
+               <pin_label pin_num="46" pin_signal="PTC14" label="KEY5" identifier="KEY5"/>
+               <pin_label pin_num="21" pin_signal="PTD16" label="LED_BLUE" identifier="LED_BLUE"/>
+               <pin_label pin_num="22" pin_signal="PTD15" label="LED_GREEN" identifier="LED_GREEN"/>
+               <pin_label pin_num="4" pin_signal="PTD0" label="LED_YELLOW" identifier="LED_YELLOW"/>
+               <pin_label pin_num="3" pin_signal="PTD1" label="LED_RED" identifier="LED_RED"/>
+               <pin_label pin_num="79" pin_signal="PTA0" label="light5" identifier="LED_BLUE;light;light5"/>
+               <pin_label pin_num="69" pin_signal="PTD4" label="light3" identifier="light4;light3"/>
+               <pin_label pin_num="70" pin_signal="PTD3" label="light1" identifier="light3;light1"/>
+               <pin_label pin_num="72" pin_signal="PTA3" label="scl" identifier="light1;scl"/>
+               <pin_label pin_num="71" pin_signal="PTD2" label="light2" identifier="light2"/>
+               <pin_label pin_num="73" pin_signal="PTA2" label="sda" identifier="sda"/>
+               <pin_label pin_num="68" pin_signal="PTB12" label="light4" identifier="light4"/>
             </pin_labels>
          </pins_profile>
          <functions_list>
@@ -143,6 +150,45 @@
                         <pin_feature name="direction" value="OUTPUT"/>
                      </pin_features>
                   </pin>
+                  <pin peripheral="PORTA" signal="port, 0" pin_num="79" pin_signal="PTA0">
+                     <pin_features>
+                        <pin_feature name="identifier" value="light5"/>
+                        <pin_feature name="direction" value="OUTPUT"/>
+                        <pin_feature name="PS" value="state_0"/>
+                        <pin_feature name="initValue" value="state_0"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="PORTD" signal="port, 4" pin_num="69" pin_signal="PTD4">
+                     <pin_features>
+                        <pin_feature name="identifier" value="light3"/>
+                        <pin_feature name="direction" value="OUTPUT"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="PORTD" signal="port, 3" pin_num="70" pin_signal="PTD3">
+                     <pin_features>
+                        <pin_feature name="identifier" value="light1"/>
+                        <pin_feature name="direction" value="OUTPUT"/>
+                        <pin_feature name="PFE" value="no_init"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="PORTD" signal="port, 2" pin_num="71" pin_signal="PTD2">
+                     <pin_features>
+                        <pin_feature name="direction" value="OUTPUT"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="LPI2C0" signal="scl, scl" pin_num="72" pin_signal="PTA3">
+                     <pin_features>
+                        <pin_feature name="identifier" value="scl"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="LPI2C0" signal="sda, sda" pin_num="73" pin_signal="PTA2"/>
+                  <pin peripheral="PORTB" signal="port, 12" pin_num="68" pin_signal="PTB12">
+                     <pin_features>
+                        <pin_feature name="direction" value="OUTPUT"/>
+                     </pin_features>
+                  </pin>
+                  <pin peripheral="CAN0" signal="rxd, rxd" pin_num="9" pin_signal="PTE4"/>
+                  <pin peripheral="CAN0" signal="txd, txd" pin_num="8" pin_signal="PTE5"/>
                </pins>
             </function>
          </functions_list>
@@ -356,10 +402,22 @@
                   <data type="Version">1.0.0</data>
                </feature>
             </dependency>
+            <dependency resourceType="SWComponent" resourceId="platform.driver.flexcan" description="工具链/IDE工程中未找到FLEXCAN Driver。工程不会被编译！" problem_level="2" source="Peripherals">
+               <feature name="enabled" evaluation="equal">
+                  <data type="Boolean">true</data>
+               </feature>
+            </dependency>
+            <dependency resourceType="SWComponent" resourceId="platform.driver.flexcan" description="工具链/IDE工程不支持FLEXCAN Driver版本。所需值: ${required_value}, 实际值: ${actual_value}. 工程可能没有被正确编译。" problem_level="1" source="Peripherals">
+               <feature name="version" evaluation="equivalent">
+                  <data type="Version">1.0.0</data>
+               </feature>
+            </dependency>
          </dependencies>
          <generated_project_files>
             <file path="board/peripherals_flexTimer_pwm_1.c" update_enabled="true"/>
             <file path="board/peripherals_flexTimer_pwm_1.h" update_enabled="true"/>
+            <file path="board/peripherals_flexcan_config_1.c" update_enabled="true"/>
+            <file path="board/peripherals_flexcan_config_1.h" update_enabled="true"/>
             <file path="board/peripherals_lpit_config_1.c" update_enabled="true"/>
             <file path="board/peripherals_lpit_config_1.h" update_enabled="true"/>
             <file path="board/peripherals_lpuart_1.c" update_enabled="true"/>
@@ -523,6 +581,37 @@
                               </struct>
                            </struct>
                         </struct>
+                     </config_set>
+                  </instance>
+                  <instance name="flexcan_config_1" uuid="5ca87c5f-fa45-4932-9888-0597b9cffa18" type="flexcan_config" type_id="flexcan" mode="general" peripheral="CAN0" enabled="true" comment="" custom_name_enabled="false" editing_lock="false">
+                     <config_set name="flexcan">
+                        <struct name="flexcanCfg">
+                           <setting name="name" value="flexcanInitConfig0"/>
+                           <setting name="readonly" value="false"/>
+                           <setting name="flexcan_cfg_flexcanMode" value="FLEXCAN_LOOPBACK_MODE"/>
+                           <setting name="flexcan_cfg_fd_enable" value="false"/>
+                           <setting name="flexcan_cfg_payload" value="FLEXCAN_PAYLOAD_SIZE_8"/>
+                           <setting name="flexcan_cfg_max_num_mb" value="32"/>
+                           <setting name="flexcan_cfg_num_id_filters" value="FLEXCAN_RX_FIFO_ID_FILTERS_8"/>
+                           <setting name="flexcan_cfg_is_rx_fifo_needed" value="false"/>
+                           <setting name="flexcan_cfg_transfer_type" value="FLEXCAN_RXFIFO_USING_INTERRUPTS"/>
+                           <setting name="flexcan_cfg_rxFifoDMAChannel" value="0"/>
+                           <setting name="flexcan_cfg_pe_clock" value="FLEXCAN_CLK_SOURCE_PERIPH"/>
+                           <setting name="flexcan_bitrate2ts" value="false"/>
+                           <struct name="flexcan_cfg_time_segments1">
+                              <struct name="flexcan_cfg_bitrate">
+                                 <setting name="flexcan_cfg_propSeg" value="7"/>
+                                 <setting name="flexcan_cfg_phaseSeg1" value="4"/>
+                                 <setting name="flexcan_cfg_phaseSeg2" value="1"/>
+                                 <setting name="flexcan_cfg_preDivider" value="5"/>
+                                 <setting name="flexcan_cfg_rJumpwidth" value="1"/>
+                              </struct>
+                           </struct>
+                        </struct>
+                        <struct name="flexcanPN">
+                           <setting name="pnOn" value="false"/>
+                        </struct>
+                        <setting name="flexcan_state_name" value="flexcanState0"/>
                      </config_set>
                   </instance>
                </instances>
