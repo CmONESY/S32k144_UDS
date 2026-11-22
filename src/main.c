@@ -1,9 +1,9 @@
 #include "main.h"
 #include "interrupt_manager.h"
-
-volatile status_t g_board_status = STATUS_SUCCESS;
 #include "osif.h"
 #include "boot_tp.h"
+
+volatile status_t g_board_status = STATUS_SUCCESS;
 
 int main(void)
 {
@@ -11,11 +11,25 @@ int main(void)
     lpit_init();
     can0_init();
     if (g_board_status == STATUS_SUCCESS)
-        g_board_status = boot_tp_init() ? STATUS_SUCCESS : STATUS_ERROR;
+    {
+        /* CAN 控制器就绪后，再配置 TP 使用的邮箱和回调。 */
+        if (boot_tp_init())
+        {
+            g_board_status = STATUS_SUCCESS;
+        }
+        else
+        {
+            g_board_status = STATUS_ERROR;
+        }
+    }
 
     for (;;)
     {
-        if (g_board_status == STATUS_SUCCESS) boot_tp_poll();
+        if (g_board_status == STATUS_SUCCESS)
+        {
+            /* 处理新 CAN 帧，并推动 TP 多帧发送与超时检查。 */
+            boot_tp_poll();
+        }
         key();
     }
 }

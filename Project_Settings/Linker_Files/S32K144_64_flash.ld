@@ -43,7 +43,8 @@ MEMORY
   /* Flash */
   m_interrupts          (RX)  : ORIGIN = 0x00000000, LENGTH = 0x00000400
   m_flash_config        (RX)  : ORIGIN = 0x00000400, LENGTH = 0x00000010
-  m_text                (RX)  : ORIGIN = 0x00000410, LENGTH = 0x0007FBF0
+  /* Limit this Bootloader ELF to 32 KiB. App A starts at 0x00008000. */
+  m_text                (RX)  : ORIGIN = 0x00000410, LENGTH = 0x00007BF0
 
   /* SRAM_L */
   m_data                (RW)  : ORIGIN = 0x1FFF8000, LENGTH = 0x00008000
@@ -133,7 +134,7 @@ SECTIONS
     __CODE_RAM = .;
     __code_start__ = .;      /* Create a global symbol at code start. */
     __code_ram_start__ = .;
-    *(.code_ram)             /* Custom section for storing code in RAM */
+    KEEP(*(.code_ram))        /* Flash-command entry is inspectable before UDS download is wired. */
     . = ALIGN(4);
     __code_end__ = .;        /* Define a global symbol at code end. */
     __code_ram_end__ = .;

@@ -1,93 +1,383 @@
 #include "isotp.h"
+
 #include <string.h>
+
+/* 本机接收多帧消息时，每收 8 个 CF 发一次 FC，要求 CF 间隔至少 5 ms。 */
 #define RX_BS 8U
 #define RX_STMIN 5U
-static void rx_fail(tp_t *t, tp_result_t e) { t->rx_active = false; t->rx_result = e; }
-static void tx_fail(tp_t *t, tp_result_t e) { t->tx_state = 0; t->tx_result = e; }
-static bool fc(tp_t *t, uint8_t status)
+
+#define TP_TX_IDLE 0U
+#define TP_TX_WAIT_FC 1U
+#define TP_TX_SEND_CF 2U
+
+/* result 可以是成功，也可以是超时、序号错误等接收结果。 */
+static void finish_receive(tp_t *tp, tp_result_t result)
 {
-    uint8_t f[8] = {0x30, RX_BS, RX_STMIN, 0,0,0,0,0};
-    f[0] |= status;
-    if (!t->send(f)) { rx_fail(t, TP_IO); return false; }
+    tp->rx_active = false;
+    tp->rx_result = result;
+}
+
+/* 发送结束后回到空闲，允许上层再次调用 tp_send()。 */
+static void finish_send(tp_t *tp, tp_result_t result)
+{
+    tp->tx_state = TP_TX_IDLE;
+    tp->tx_result = result;
+}
+
+/* FC 由接收方发送：30=允许继续，31=等待，32=接收容量不足。 */
+static bool send_flow_control(tp_t *tp, uint8_t flow_status)
+{
+    uint8_t frame[8] = {0};
+
+    frame[0] = (uint8_t)(0x30U | flow_status);
+    frame[1] = RX_BS;
+    frame[2] = RX_STMIN;
+
+    if (!tp->send(frame))
+    {
+        finish_receive(tp, TP_IO);
+        return false;
+    }
+
     return true;
 }
-void tp_init(tp_t *t, tp_can_send_t send, tp_clock_t now, tp_receive_t received)
+
+/* 保存三个外部接口：发 CAN 帧、读取时间、交付完整消息。 */
+void tp_init(tp_t *tp, tp_can_send_t send, tp_clock_t now,
+             tp_receive_t received)
 {
-    memset(t, 0, sizeof(*t)); t->send = send; t->now = now; t->received = received;
+    memset(tp, 0, sizeof(*tp));
+    tp->send = send;
+    tp->now = now;
+    tp->received = received;
 }
-tp_result_t tp_send(tp_t *t, const uint8_t *data, uint16_t len)
+
+/* 上层传入完整消息，这里根据长度选择发送 SF 或 FF。 */
+tp_result_t tp_send(tp_t *tp, const uint8_t *data, uint16_t length)
 {
-    uint8_t f[8] = {0};
-    if (t->tx_state) return TP_BUSY;
-    if (!data || !len || len > TP_CAPACITY) return TP_LENGTH;
-    t->tx_result = TP_BUSY;
-    if (len <= 7) {
-        f[0] = (uint8_t)len; memcpy(f+1, data, len);
-        tx_fail(t, t->send(f) ? TP_OK : TP_IO); return t->tx_result;
+    uint8_t frame[8] = {0};
+
+    if (tp->tx_state != TP_TX_IDLE)
+    {
+        return TP_BUSY;
     }
-    memcpy(t->tx, data, len); t->tx_len = len; t->tx_pos = 6;
-    t->tx_sn = 1; t->waits = 0;
-    f[0] = (uint8_t)(0x10 | (len >> 8)); f[1] = (uint8_t)len;
-    memcpy(f+2, data, 6);
-    if (!t->send(f)) { tx_fail(t, TP_IO); return TP_IO; }
-    t->tx_state = 1; t->tx_time = t->now(); return TP_OK;
+
+    if (data == NULL || length == 0U || length > TP_CAPACITY)
+    {
+        return TP_LENGTH;
+    }
+
+    tp->tx_result = TP_BUSY;
+
+    /* SF：1 字节帧头 + 最多 7 字节消息，其余字节填 0。 */
+    if (length <= 7U)
+    {
+        frame[0] = (uint8_t)length;
+        memcpy(&frame[1], data, length);
+
+        if (tp->send(frame))
+        {
+            finish_send(tp, TP_OK);
+        }
+        else
+        {
+            finish_send(tp, TP_IO);
+        }
+
+        return tp->tx_result;
+    }
+
+    /* 多帧发送跨越多次主循环，因此复制消息到 TP 自己的缓冲区。 */
+    memcpy(tp->tx, data, length);
+    tp->tx_len = length;
+    tp->tx_pos = 6U;
+    tp->tx_sn = 1U;
+    tp->waits = 0U;
+
+    /* FF：类型 1 + 12 位总长度 + 前 6 字节消息。 */
+    frame[0] = (uint8_t)(0x10U | (length >> 8));
+    frame[1] = (uint8_t)length;
+    memcpy(&frame[2], data, 6U);
+
+    if (!tp->send(frame))
+    {
+        finish_send(tp, TP_IO);
+        return TP_IO;
+    }
+
+    /* FF 发完先等对方 FC，后续 CF 由 tp_poll() 逐帧发送。 */
+    tp->tx_state = TP_TX_WAIT_FC;
+    tp->tx_time = tp->now();
+
+    /* 多帧 TP_OK 表示已启动，最终结果看 tx_state 和 tx_result。 */
+    return TP_OK;
 }
-void tp_poll(tp_t *t)
+
+/* 主循环反复调用：检查超时，并在允许时发送一个 CF。 */
+void tp_poll(tp_t *tp)
 {
-    uint32_t now = t->now();
-    uint8_t f[8] = {0}, n;
-    if (t->rx_active && (uint32_t)(now-t->rx_time) >= TP_TIMEOUT_MS) rx_fail(t, TP_TIMEOUT);
-    if (t->tx_state == 1 && (uint32_t)(now-t->tx_time) >= TP_TIMEOUT_MS) tx_fail(t, TP_TIMEOUT);
-    if (t->tx_state != 2 || (uint32_t)(now-t->tx_time) < t->gap) return;
-    n = (uint8_t)((t->tx_len-t->tx_pos > 7) ? 7 : t->tx_len-t->tx_pos);
-    f[0] = (uint8_t)(0x20 | t->tx_sn); memcpy(f+1, t->tx+t->tx_pos, n);
-    if (!t->send(f)) { tx_fail(t, TP_IO); return; }
-    t->tx_pos += n; t->tx_sn = (t->tx_sn+1) & 15; t->tx_time = t->now();
-    if (t->tx_pos == t->tx_len) tx_fail(t, TP_OK);
-    else if (t->bs && ++t->tx_count == t->bs) { t->tx_state = 1; t->waits = 0; }
+    uint32_t current_time = tp->now();
+    uint8_t frame[8] = {0};
+    uint8_t payload_length;
+    uint16_t remaining;
+
+    if (tp->rx_active &&
+        (uint32_t)(current_time - tp->rx_time) >= TP_TIMEOUT_MS)
+    {
+        finish_receive(tp, TP_TIMEOUT);
+    }
+
+    if (tp->tx_state == TP_TX_WAIT_FC &&
+        (uint32_t)(current_time - tp->tx_time) >= TP_TIMEOUT_MS)
+    {
+        finish_send(tp, TP_TIMEOUT);
+    }
+
+    if (tp->tx_state != TP_TX_SEND_CF)
+    {
+        return;
+    }
+
+    /* gap 来自对方 FC 中的 STmin，时间没到就留给下一轮主循环。 */
+    if ((uint32_t)(current_time - tp->tx_time) < tp->gap)
+    {
+        return;
+    }
+
+    remaining = tp->tx_len - tp->tx_pos;
+    payload_length = 7U;
+    if (remaining < 7U)
+    {
+        payload_length = (uint8_t)remaining;
+    }
+
+    /* CF：类型 2 + 4 位序号，后面最多带 7 字节。 */
+    frame[0] = (uint8_t)(0x20U | tp->tx_sn);
+    memcpy(&frame[1], &tp->tx[tp->tx_pos], payload_length);
+
+    if (!tp->send(frame))
+    {
+        finish_send(tp, TP_IO);
+        return;
+    }
+
+    tp->tx_pos += payload_length;
+    tp->tx_sn = (tp->tx_sn + 1U) & 0x0FU;
+    tp->tx_time = tp->now();
+
+    if (tp->tx_pos == tp->tx_len)
+    {
+        finish_send(tp, TP_OK);
+    }
+    else if (tp->bs != 0U)
+    {
+        /* BS=0 允许发完剩余 CF，否则每发够一批就重新等 FC。 */
+        tp->tx_count++;
+        if (tp->tx_count == tp->bs)
+        {
+            tp->tx_state = TP_TX_WAIT_FC;
+            tp->waits = 0U;
+        }
+    }
 }
-void tp_on_can(tp_t *t, const uint8_t *f, uint8_t dlc)
+
+/*
+ * CAN 驱动收到一帧后调用这里，frame 是数据区，dlc 是实际字节数。
+ * CAN ID 由 boot_tp.c 检查。
+ * 学习顺序：先看 SF 分支，再看 FF、CF，最后看 FC 如何控制发送。
+ */
+void tp_on_can(tp_t *tp, const uint8_t *frame, uint8_t dlc)
 {
-    uint8_t kind, n, status;
-    uint16_t len;
-    if (!f || !dlc || dlc > 8) return;
-    tp_poll(t); kind = f[0] >> 4;
-    if (kind == 3) {
-        if (t->tx_state != 1) return;
-        if (dlc < 3) { tx_fail(t, TP_INVALID); return; }
-        status = f[0] & 15;
-        if (status == 2) { tx_fail(t, TP_OVERFLOW); return; }
-        if (status == 1) {
-            if (++t->waits > 3) tx_fail(t, TP_WAIT_LIMIT);
-            else t->tx_time = t->now();
+    uint8_t frame_type;
+    uint8_t payload_length;
+    uint8_t flow_status;
+    uint16_t message_length;
+    uint16_t remaining;
+
+    if (frame == NULL || dlc == 0U || dlc > 8U)
+    {
+        return;
+    }
+
+    tp_poll(tp);
+
+    /* 第一个字节的高 4 位：0=SF、1=FF、2=CF、3=FC。 */
+    frame_type = frame[0] >> 4;
+
+    /* FC：对方在控制本机的多帧发送，仅在本机等待 FC 时处理。 */
+    if (frame_type == 3U)
+    {
+        if (tp->tx_state != TP_TX_WAIT_FC)
+        {
             return;
         }
-        if (status != 0) { tx_fail(t, TP_INVALID); return; }
-        /* Round sub-ms STmin up to 1 ms; reserved values conservatively use 127 ms. */
-        t->gap = f[2] <= 0x7f ? f[2] : ((f[2]>=0xf1 && f[2]<=0xf9) ? 1U : 127U);
-        t->bs = f[1]; t->tx_count = 0; t->tx_state = 2; t->tx_time = t->now(); return;
+
+        if (dlc < 3U)
+        {
+            finish_send(tp, TP_INVALID);
+            return;
+        }
+
+        flow_status = frame[0] & 0x0FU;
+
+        if (flow_status == 2U)
+        {
+            finish_send(tp, TP_OVERFLOW);
+            return;
+        }
+
+        if (flow_status == 1U)
+        {
+            /* WAIT：继续等 FC，本实现最多接受 3 次等待通知。 */
+            tp->waits++;
+            if (tp->waits > 3U)
+            {
+                finish_send(tp, TP_WAIT_LIMIT);
+            }
+            else
+            {
+                tp->tx_time = tp->now();
+            }
+
+            return;
+        }
+
+        if (flow_status != 0U)
+        {
+            finish_send(tp, TP_INVALID);
+            return;
+        }
+
+        /* CTS：允许继续。0x00~0x7F 的 STmin 直接表示毫秒。 */
+        if (frame[2] <= 0x7FU)
+        {
+            tp->gap = frame[2];
+        }
+        else if (frame[2] >= 0xF1U && frame[2] <= 0xF9U)
+        {
+            /* 0xF1~0xF9 表示 100~900 微秒，本实现向上取整为 1 ms。 */
+            tp->gap = 1U;
+        }
+        else
+        {
+            /* 保留编码沿用本实现的处理策略，按 127 ms 等待。 */
+            tp->gap = 127U;
+        }
+
+        tp->bs = frame[1];
+        tp->tx_count = 0U;
+        tp->tx_state = TP_TX_SEND_CF;
+        tp->tx_time = tp->now();
+        return;
     }
-    if (kind == 0) {
-        n = f[0] & 15;
-        if (!n || n > 7 || dlc < n+1) { rx_fail(t, TP_INVALID); return; }
-        memcpy(t->rx, f+1, n); t->rx_len = n; rx_fail(t, TP_OK);
-        if (t->received) t->received(t->rx, n);
-    } else if (kind == 1) {
-        if (dlc != 8) { rx_fail(t, TP_INVALID); return; }
-        len = (uint16_t)(((f[0]&15)<<8) | f[1]);
-        if (len <= 7) { rx_fail(t, TP_INVALID); return; }
-        if (len > TP_CAPACITY) { (void)fc(t, 2); rx_fail(t, TP_OVERFLOW); return; }
-        t->rx_len = len; t->rx_pos = 6; memcpy(t->rx, f+2, 6);
-        t->rx_sn = 1; t->rx_count = 0; t->rx_active = true; t->rx_result = TP_BUSY;
-        if (fc(t, 0)) t->rx_time = t->now();
-    } else if (kind == 2 && t->rx_active) {
-        if ((f[0]&15) != t->rx_sn) { rx_fail(t, TP_SEQUENCE); return; }
-        n = (uint8_t)((t->rx_len-t->rx_pos > 7) ? 7 : t->rx_len-t->rx_pos);
-        if (dlc < n+1) { rx_fail(t, TP_INVALID); return; }
-        memcpy(t->rx+t->rx_pos, f+1, n); t->rx_pos += n;
-        t->rx_sn = (t->rx_sn+1)&15; t->rx_time = t->now();
-        if (t->rx_pos == t->rx_len) {
-            rx_fail(t, TP_OK); if (t->received) t->received(t->rx, t->rx_len);
-        } else if (++t->rx_count == RX_BS) { t->rx_count = 0; if (fc(t, 0)) t->rx_time = t->now(); }
+
+    /* SF：例如 02 3E 00，低 4 位为长度 2，交给上层的是 3E 00。 */
+    if (frame_type == 0U)
+    {
+        payload_length = frame[0] & 0x0FU;
+
+        if (payload_length == 0U || payload_length > 7U ||
+            dlc < payload_length + 1U)
+        {
+            finish_receive(tp, TP_INVALID);
+            return;
+        }
+
+        memcpy(tp->rx, &frame[1], payload_length);
+        tp->rx_len = payload_length;
+        finish_receive(tp, TP_OK);
+
+        if (tp->received != NULL)
+        {
+            tp->received(tp->rx, payload_length);
+        }
+    }
+    else if (frame_type == 1U)
+    {
+        /* FF：例如 10 0A，低 4 位和下个字节组成总长度 10。 */
+        if (dlc != 8U)
+        {
+            finish_receive(tp, TP_INVALID);
+            return;
+        }
+
+        message_length = (uint16_t)(((frame[0] & 0x0FU) << 8) | frame[1]);
+
+        if (message_length <= 7U)
+        {
+            finish_receive(tp, TP_INVALID);
+            return;
+        }
+
+        if (message_length > TP_CAPACITY)
+        {
+            (void)send_flow_control(tp, 2U);
+            finish_receive(tp, TP_OVERFLOW);
+            return;
+        }
+
+        /* FF 带来前 6 字节，保存进度，等待序号为 1 的 CF。 */
+        tp->rx_len = message_length;
+        tp->rx_pos = 6U;
+        memcpy(tp->rx, &frame[2], 6U);
+        tp->rx_sn = 1U;
+        tp->rx_count = 0U;
+        tp->rx_active = true;
+        tp->rx_result = TP_BUSY;
+
+        if (send_flow_control(tp, 0U))
+        {
+            tp->rx_time = tp->now();
+        }
+    }
+    else if (frame_type == 2U && tp->rx_active)
+    {
+        /* CF 序号从 1 递增，在 15 后回到 0。 */
+        if ((frame[0] & 0x0FU) != tp->rx_sn)
+        {
+            finish_receive(tp, TP_SEQUENCE);
+            return;
+        }
+
+        remaining = tp->rx_len - tp->rx_pos;
+        payload_length = 7U;
+        if (remaining < 7U)
+        {
+            payload_length = (uint8_t)remaining;
+        }
+
+        if (dlc < payload_length + 1U)
+        {
+            finish_receive(tp, TP_INVALID);
+            return;
+        }
+
+        /* 最后一帧只复制剩余有效字节，忽略填充。 */
+        memcpy(&tp->rx[tp->rx_pos], &frame[1], payload_length);
+        tp->rx_pos += payload_length;
+        tp->rx_sn = (tp->rx_sn + 1U) & 0x0FU;
+        tp->rx_time = tp->now();
+
+        if (tp->rx_pos == tp->rx_len)
+        {
+            /* 整条消息收齐，到这里才交给上层处理。 */
+            finish_receive(tp, TP_OK);
+            if (tp->received != NULL)
+            {
+                tp->received(tp->rx, tp->rx_len);
+            }
+        }
+        else
+        {
+            tp->rx_count++;
+            if (tp->rx_count == RX_BS)
+            {
+                tp->rx_count = 0U;
+                if (send_flow_control(tp, 0U))
+                {
+                    tp->rx_time = tp->now();
+                }
+            }
+        }
     }
 }

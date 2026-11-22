@@ -1,0 +1,22 @@
+menu "ESP32 comparison demo"
+    config DEMO_LED_GPIO
+        int "LED GPIO number"
+        range 0 33
+        default 2
+        help
+            Classic ESP32 DevKit: often GPIO2; board variants may differ.
+            Select an output-capable GPIO not reserved by flash/PSRAM.
+    config DEMO_LED_ACTIVE_LOW
+        bool "LED is active low"
+        default n
+    config DEMO_BUTTON_GPIO
+        int "Button GPIO number (active low)"
+        range 0 33
+        default 0
+        help
+            BOOT button on classic ESP32 DevKit. Press only after startup.
+    config DEMO_BLINK_MS
+        int "Initial LED toggle interval (milliseconds)"
+        range 100 2000
+        default 500
+endmenu
