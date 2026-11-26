@@ -1,0 +1,6 @@
+src/boot_flash_test.c:8:2: error: #error "Confirm the reserved test sector before enabling Flash tests."
+    8 | #error "Confirm the reserved test sector before enabling Flash tests."
+      |  ^~~~~
+src/boot_flash_test.c:13:2: error: #error "Flash test address must be one aligned App sector, outside Boot."
+   13 | #error "Flash test address must be one aligned App sector, outside Boot."
+      |  ^~~~~

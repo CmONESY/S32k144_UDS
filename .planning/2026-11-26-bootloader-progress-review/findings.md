@@ -1,0 +1,17 @@
+# Findings
+- 已通过 list_threads 检查 Codex、ChatGPT 的活动和归档列表，全部 nextCursor=null；未找到“看一下当前项目的架构”。
+- 已通过 read_thread 读取相关归档对话“读取并梳理指定对话”，此前也未能读取分享链接正文，不能视为目标对话。
+- 用户报告 CAN 分析仪已验证 10 02、27 01、27 02；本次未连接板卡，保留为用户已验证事实。
+- 当前代码 S3=60000ms，RX=0x7E0，TX=0x7E8。Boot=32KiB、A/B各240KiB。
+- Flash 接口包含 SRAM 命令入口、范围与对齐检查、编程读回；未接 UDS。
+- EEE 双副本有序号、CRC、最后提交标记；启动只读记录，save 尚无业务调用。
+- 尚无 App 跳转、下载服务、镜像校验和回滚完整流程。
+- README 历史回环说明落后；bootloader 文档仍称 UDS 待上板，落后于用户反馈。
+- tests/test_uds.c 仍在 5000ms 断言 S3 超时，与当前 60 秒实现不一致。
+- 本次实际运行：ISO-TP 主机测试通过；UDS 主机测试在 test_uds.c:73 的旧 5 秒超时断言失败。ARM 构建器启动报 Windows“无效的系统 DLL 重定位”，未完成本次固件构建。
+- 后续修改：tests/test_uds.c 已覆盖 5s、59999ms、60000ms、请求刷新及 uint32 回绕，主机测试通过；ISO-TP 通过。
+- 新增 boot_flash_test.c/.h 与说明，默认禁用、地址未选择、main 未接入。默认无擦写测试通过；启用路径主机语法编译通过；未确认用途及 Boot 地址配置均被编译期拒绝。未上板。
+- GCC 6.3 启动同样遇到 DLL 重定位，未产生新的 ARM 固件。
+- Debug_FLASH/Test.map：向量 0、Reset_Handler=0x410、加载末尾0x58B8，在 Boot 内。当前源码无 App 跳转，A/B 仅布局与底层接口。
+- 旧 build_can/Test.map 的 m_text 仍为旧 512KiB 布局，加载末尾0x9BDC，跨越当前 App A 起点0x8000；因此不能由当前布局证明板上 App A 空白，不得误用旧产物。
+- 测试扇区用途尚无代码/文档明确预留证据，当前擦除范围为无。

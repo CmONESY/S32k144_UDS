@@ -7,4 +7,5 @@ void lpit0(void);
 void lpit_init(void);
 void key(void);
 void can0_init(void);
+void led(void);
 #endif

@@ -4,7 +4,12 @@
 #include "boot_tp.h"
 
 volatile status_t g_board_status = STATUS_SUCCESS;
-
+typedef enum {
+	LED_UNKNOW,
+	LED_DEFAULT,
+	LED_PROGRAME
+}led_state;
+volatile led_state led_state_now=LED_DEFAULT;
 int main(void)
 {
     clock_init();
@@ -31,7 +36,26 @@ int main(void)
             boot_tp_poll();
         }
         key();
+        led();
     }
+}
+void led(void)
+{
+	unsigned char session_now = g_uds_server.session;
+	switch(session_now)
+	{
+	case 0x01:
+	led_state_now=LED_DEFAULT;
+	break;
+
+	case 0x02:
+	led_state_now=LED_PROGRAME;
+	break;
+
+	default:
+	led_state_now=LED_UNKNOW;
+	break;
+	}
 }
 void can0_init(void)
 {
@@ -42,8 +66,10 @@ void can0_init(void)
 void lpit0(void)
 {
 	LPIT_DRV_ClearInterruptFlagTimerChannels(INST_LPIT_CONFIG_1, 1<<0);
+	if(led_state_now==LED_DEFAULT)
 	PINS_DRV_TogglePins(LED_GREEN_PORT,1<<LED_GREEN_PIN);
-	PINS_DRV_TogglePins(LED_YELLOW_PORT,1<<LED_YELLOW_PIN);
+	if(led_state_now==LED_PROGRAME)
+	PINS_DRV_TogglePins(LED_RED_PORT,1<<LED_RED_PIN);
 }
 void lpit_init(void)
 {

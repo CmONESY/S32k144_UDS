@@ -27,7 +27,7 @@ Boot 链接脚本检查整个加载镜像是否超出 32 KiB，包含初始化�
 | 提交 Key | `06 27 02 KK KK KK KK 00` | `02 67 02 00 00 00 00 00` |
 | 回默认会话 | `02 10 01 00 00 00 00 00` | `06 50 01 00 32 01 F4 00` |
 
-`0x27` 使用台架算法 `Key = Seed XOR 0xA5C35A7E`，按高字节在前排列。举例，若收到 Seed `12 34 56 78`，对应 Key 是 `B7 F7 0C 06`。这个算法和 Seed 来源都只用于实验，不能作为实际固件的授权机制。连续三次错误 Key 后等待 10 秒，非默认会话空闲 5 秒会退回默认会话。首轮测试应在 5 秒内发下一条请求。
+`0x27` 使用台架算法 `Key = Seed XOR 0xA5C35A7E`，按高字节在前排列。举例，若收到 Seed `12 34 56 78`，对应 Key 是 `B7 F7 0C 06`。这个算法和 Seed 来源都只用于实验，不能作为实际固件的授权机制。连续三次错误 Key 后等待 10 秒。为便于手动修改报文和计算 Key，非默认会话的 S3 空闲超时设为 60 秒，相邻请求应在 60 秒内发送。响应中的 P2=50 ms、P2*=5000 ms 是独立的响应时间参数。
 
 处理入口依次是 `boot_tp_poll()`、`tp_on_can()`、`request_ready()`、`uds_process()`、`tp_send()` 和 `send_frame()`。调试时在 `uds_process()` 看去掉 TP 帧头后的请求，在 `send_frame()` 看最终发出的 CAN 数据。Expressions 可观察 `g_uds_server.session`、`g_uds_server.security_unlocked`、`g_uds_tx_result` 和 `g_boot_metadata_status`。
 

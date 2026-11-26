@@ -1,0 +1,3 @@
+src/boot_flash_test.c:13:2: error: #error "Flash test address must be one aligned App sector, outside Boot."
+   13 | #error "Flash test address must be one aligned App sector, outside Boot."
+      |  ^~~~~

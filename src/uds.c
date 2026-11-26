@@ -14,7 +14,8 @@
 #define UDS_NRC_ATTEMPTS 0x36U
 #define UDS_NRC_DELAY 0x37U
 #define UDS_NRC_SESSION 0x7FU
-#define UDS_S3_MS 5000U
+/* 手动台架测试预留 60 秒，便于修改报文和计算 Key。 */
+#define UDS_S3_MS 60000U
 #define UDS_SECURITY_DELAY_MS 10000U
 #define UDS_MAX_ATTEMPTS 3U
 

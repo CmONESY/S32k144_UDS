@@ -70,7 +70,37 @@ int main(void)
 
     now_ms = 5000U;
     uds_poll(&server, now_ms);
+    /* S3 已改为 60 秒：原来的 5 秒时刻不应退出编程会话。 */
+    assert(server.session == 2U && server.security_unlocked);
+    now_ms = 59999U;
+    uds_poll(&server, now_ms);
+    assert(server.session == 2U && server.security_unlocked);
+    now_ms = 60000U;
+    uds_poll(&server, now_ms);
     assert(server.session == 1U && !server.security_unlocked);
+    assert(!server.seed_pending && server.seed == 0U);
+
+    /* 新请求刷新 S3：从最新一次请求算起，满 60 秒才超时。 */
+    expect_frame(program, program_ok);
+    now_ms += 59000U;
+    tp_on_can(&tp, request_seed, 8U);
+    assert(server.seed_pending && server.session == 2U);
+    now_ms += 59999U;
+    uds_poll(&server, now_ms);
+    assert(server.seed_pending && server.session == 2U);
+    now_ms++;
+    uds_poll(&server, now_ms);
+    assert(server.session == 1U && !server.seed_pending);
+
+    /* 无符号毫秒计数回绕后，仍按经过的 60 秒判断。 */
+    now_ms = UINT32_MAX - 30000U;
+    expect_frame(program, program_ok);
+    now_ms += 59999U;
+    uds_poll(&server, now_ms);
+    assert(server.session == 2U);
+    now_ms++;
+    uds_poll(&server, now_ms);
+    assert(server.session == 1U);
     expect_frame(program, program_ok);
 
     /* 故意改变正确 Key 的首字节，连续三次应触发等待。 */
