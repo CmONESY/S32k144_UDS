@@ -1,0 +1,81 @@
+Building file: ../src/main.c
+Building file: ../board/clock_config.c
+Invoking: Standard S32DS C Compiler
+Invoking: Standard S32DS C Compiler
+arm-none-eabi-gcc "@src/main.args" -MMD -MP -MF"src/main.d" -MT"src/main.o" -o "src/main.o" "../src/main.c"
+arm-none-eabi-gcc "@board/clock_config.args" -MMD -MP -MF"board/clock_config.d" -MT"board/clock_config.o" -o "board/clock_config.o" "../board/clock_config.c"
+Finished building: ../board/clock_config.c
+Finished building: ../src/main.c
+ 
+ 
+Building file: ../board/peripherals_flexcan_config_1.c
+Invoking: Standard S32DS C Compiler
+Building file: ../board/peripherals_lpit_config_1.c
+arm-none-eabi-gcc "@board/clock_config.args" -MMD -MP -MF"board/peripherals_flexcan_config_1.d" -MT"board/peripherals_flexcan_config_1.o" -o "board/peripherals_flexcan_config_1.o" "../board/peripherals_flexcan_config_1.c"
+Invoking: Standard S32DS C Compiler
+arm-none-eabi-gcc "@board/clock_config.args" -MMD -MP -MF"board/peripherals_lpit_config_1.d" -MT"board/peripherals_lpit_config_1.o" -o "board/peripherals_lpit_config_1.o" "../board/peripherals_lpit_config_1.c"
+Finished building: ../board/peripherals_flexcan_config_1.c
+Finished building: ../board/peripherals_lpit_config_1.c
+ 
+ 
+Building file: ../board/pin_mux.c
+Building file: ../SDK/rtos/osif/osif_baremetal.c
+Invoking: Standard S32DS C Compiler
+arm-none-eabi-gcc "@board/clock_config.args" -MMD -MP -MF"board/pin_mux.d" -MT"board/pin_mux.o" -o "board/pin_mux.o" "../board/pin_mux.c"
+Invoking: Standard S32DS C Compiler
+arm-none-eabi-gcc "@SDK/rtos/osif/osif_baremetal.args" -MMD -MP -MF"SDK/rtos/osif/osif_baremetal.d" -MT"SDK/rtos/osif/osif_baremetal.o" -o "SDK/rtos/osif/osif_baremetal.o" "../SDK/rtos/osif/osif_baremetal.c"
+Finished building: ../board/pin_mux.c
+ 
+Finished building: ../SDK/rtos/osif/osif_baremetal.c
+Building file: ../SDK/S32K144_SDK_4.0.1/platform/drivers/src/pins/pins_driver.c
+ 
+Invoking: Standard S32DS C Compiler
+arm-none-eabi-gcc "@SDK/S32K144_SDK_4.0.1/platform/drivers/src/pins/pins_driver.args" -MMD -MP -MF"SDK/S32K144_SDK_4.0.1/platform/drivers/src/pins/pins_driver.d" -MT"SDK/S32K144_SDK_4.0.1/platform/drivers/src/pins/pins_driver.o" -o "SDK/S32K144_SDK_4.0.1/platform/drivers/src/pins/pins_driver.o" "../SDK/S32K144_SDK_4.0.1/platform/drivers/src/pins/pins_driver.c"
+Building file: ../SDK/S32K144_SDK_4.0.1/platform/drivers/src/pins/pins_port_hw_access.c
+Invoking: Standard S32DS C Compiler
+arm-none-eabi-gcc "@SDK/S32K144_SDK_4.0.1/platform/drivers/src/pins/pins_driver.args" -MMD -MP -MF"SDK/S32K144_SDK_4.0.1/platform/drivers/src/pins/pins_port_hw_access.d" -MT"SDK/S32K144_SDK_4.0.1/platform/drivers/src/pins/pins_port_hw_access.o" -o "SDK/S32K144_SDK_4.0.1/platform/drivers/src/pins/pins_port_hw_access.o" "../SDK/S32K144_SDK_4.0.1/platform/drivers/src/pins/pins_port_hw_access.c"
+Finished building: ../SDK/S32K144_SDK_4.0.1/platform/drivers/src/pins/pins_driver.c
+ 
+Finished building: ../SDK/S32K144_SDK_4.0.1/platform/drivers/src/pins/pins_port_hw_access.c
+Building file: ../SDK/S32K144_SDK_4.0.1/platform/drivers/src/lpit/lpit_driver.c
+ 
+Invoking: Standard S32DS C Compiler
+arm-none-eabi-gcc "@SDK/S32K144_SDK_4.0.1/platform/drivers/src/lpit/lpit_driver.args" -MMD -MP -MF"SDK/S32K144_SDK_4.0.1/platform/drivers/src/lpit/lpit_driver.d" -MT"SDK/S32K144_SDK_4.0.1/platform/drivers/src/lpit/lpit_driver.o" -o "SDK/S32K144_SDK_4.0.1/platform/drivers/src/lpit/lpit_driver.o" "../SDK/S32K144_SDK_4.0.1/platform/drivers/src/lpit/lpit_driver.c"
+Building file: ../SDK/S32K144_SDK_4.0.1/platform/drivers/src/interrupt/interrupt_manager.c
+Invoking: Standard S32DS C Compiler
+arm-none-eabi-gcc "@SDK/S32K144_SDK_4.0.1/platform/drivers/src/interrupt/interrupt_manager.args" -MMD -MP -MF"SDK/S32K144_SDK_4.0.1/platform/drivers/src/interrupt/interrupt_manager.d" -MT"SDK/S32K144_SDK_4.0.1/platform/drivers/src/interrupt/interrupt_manager.o" -o "SDK/S32K144_SDK_4.0.1/platform/drivers/src/interrupt/interrupt_manager.o" "../SDK/S32K144_SDK_4.0.1/platform/drivers/src/interrupt/interrupt_manager.c"
+Finished building: ../SDK/S32K144_SDK_4.0.1/platform/drivers/src/lpit/lpit_driver.c
+Finished building: ../SDK/S32K144_SDK_4.0.1/platform/drivers/src/interrupt/interrupt_manager.c
+ 
+ 
+Building file: ../SDK/S32K144_SDK_4.0.1/platform/drivers/src/clock/S32K1xx/clock_S32K1xx.c
+Building file: ../SDK/S32K144_SDK_4.0.1/platform/devices/S32K144/startup/system_S32K144.c
+Invoking: Standard S32DS C Compiler
+Invoking: Standard S32DS C Compiler
+arm-none-eabi-gcc "@SDK/S32K144_SDK_4.0.1/platform/drivers/src/clock/S32K1xx/clock_S32K1xx.args" -MMD -MP -MF"SDK/S32K144_SDK_4.0.1/platform/drivers/src/clock/S32K1xx/clock_S32K1xx.d" -MT"SDK/S32K144_SDK_4.0.1/platform/drivers/src/clock/S32K1xx/clock_S32K1xx.o" -o "SDK/S32K144_SDK_4.0.1/platform/drivers/src/clock/S32K1xx/clock_S32K1xx.o" "../SDK/S32K144_SDK_4.0.1/platform/drivers/src/clock/S32K1xx/clock_S32K1xx.c"
+arm-none-eabi-gcc "@SDK/S32K144_SDK_4.0.1/platform/devices/S32K144/startup/system_S32K144.args" -MMD -MP -MF"SDK/S32K144_SDK_4.0.1/platform/devices/S32K144/startup/system_S32K144.d" -MT"SDK/S32K144_SDK_4.0.1/platform/devices/S32K144/startup/system_S32K144.o" -o "SDK/S32K144_SDK_4.0.1/platform/devices/S32K144/startup/system_S32K144.o" "../SDK/S32K144_SDK_4.0.1/platform/devices/S32K144/startup/system_S32K144.c"
+Finished building: ../SDK/S32K144_SDK_4.0.1/platform/devices/S32K144/startup/system_S32K144.c
+ 
+Building file: ../SDK/S32K144_SDK_4.0.1/platform/devices/startup.c
+Invoking: Standard S32DS C Compiler
+arm-none-eabi-gcc "@SDK/S32K144_SDK_4.0.1/platform/devices/startup.args" -MMD -MP -MF"SDK/S32K144_SDK_4.0.1/platform/devices/startup.d" -MT"SDK/S32K144_SDK_4.0.1/platform/devices/startup.o" -o "SDK/S32K144_SDK_4.0.1/platform/devices/startup.o" "../SDK/S32K144_SDK_4.0.1/platform/devices/startup.c"
+Finished building: ../SDK/S32K144_SDK_4.0.1/platform/drivers/src/clock/S32K1xx/clock_S32K1xx.c
+ 
+Building file: ../Project_Settings/Startup_Code/startup_S32K144.S
+Finished building: ../SDK/S32K144_SDK_4.0.1/platform/devices/startup.c
+Invoking: Standard S32DS Assembler
+arm-none-eabi-gcc "@Project_Settings/Startup_Code/startup_S32K144.args" -o "Project_Settings/Startup_Code/startup_S32K144.o" "../Project_Settings/Startup_Code/startup_S32K144.S"
+ 
+Finished building: ../Project_Settings/Startup_Code/startup_S32K144.S
+ 
+Building target: APPA.elf
+Invoking: Standard S32DS C Linker
+arm-none-eabi-gcc -o "APPA.elf" "@APPA.args"   
+Finished building target: APPA.elf
+ 
+Invoking: Standard S32DS Print Size
+arm-none-eabi-size --format=berkeley APPA.elf
+   text	   data	    bss	    dec	    hex	filename
+   9632	    508	   3128	  13268	   33d4	APPA.elf
+Finished building: APPA.siz
+ 

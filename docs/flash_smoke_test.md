@@ -29,7 +29,46 @@ Boot `[0x00000000, 0x00008000)` 和已确认的 App 必须保留。
 因此不能直接加载当前 `Debug_FLASH/Test.elf`，它会重写 Boot。
 优先另行准备 RAM 调试镜像；加载前核对所有 ELF 加载段均在 SRAM，
 检查 RAM 链接脚本、启动复制段、调试配置及 J-Link 日志，确保没有 Flash 下载或整片擦除。
-现有 Debug_RAM 配置只是候选，当前尚未完成这些核对，也没有生成可加载的测试固件。
+不要直接使用指向其他镜像的旧 Debug_RAM 配置，需核对当前待加载的文件路径。
+
+## 2026-11-29：已准备独立 RAM 镜像，尚未加载到板卡
+
+构建命令：
+
+```powershell
+powershell -File tools/build_learning.ps1 -Target RamFlashTest
+```
+
+输出 `build_flash_ram/FlashRamTest.elf`，由 `tools/flash_ram/main.c` 独立启动，
+不调用正常 Boot 的 main、不启动 CAN/LPIT，也不访问 EEE。
+`tools/verify_ram_elf.py` 会检查所有 PT_LOAD 的虚拟/加载地址与入口、初始栈和向量表。
+本次通过检查的布局：
+
+| 内容 | RAM 地址范围，右端不含 |
+| --- | --- |
+| 向量表 | `[0x1FFF8000, 0x1FFF8400)` |
+| 代码及只读数据 | `[0x1FFF8400, 0x1FFFB0E8)` |
+| 初始化数据的加载范围 | `[0x20000000, 0x200001D0)` |
+| 数据、BSS、栈的整个保留范围 | `[0x20000000, 0x20007000)` |
+
+入口为 `0x1FFF8401`（Thumb），初始 MSP 为 `0x20007000`。
+每次重新构建必须以新生成的 `ram_layout.json` 为准，不能只看本文地址。
+
+默认 `test_config.json` 中 `flash_test_enabled=false`，所有擦写地址字段为 null。
+`g_flash_ram_ready` 表示 RAM 入口已经完成初始化；人工把 `g_flash_ram_request` 改为 1 才会调用
+`boot_flash_test_run_once()`，默认仍只返回 `BOOT_FLASH_TEST_DISABLED`。
+
+ELF 布局通过只说明镜像本身不会要求加载到 Flash。板上执行尚未验证，调试器操作也须单独核对：
+先备份现有 Flash，采用明确的系统/硬件复位并停住，加载指定 RAM ELF，
+从该镜像 Reset_Handler 启动；不要仅加载符号后继续旧程序，不使用 Flash 下载/整片擦除/解锁擦除选项。
+调试器会改变运行上下文，RAM 试验结束应正常复位回原 Boot。
+
+本轮只检测到 PEmicro 驱动条目，没有确认可用的 USB 调试探针，未执行上述连接或加载。
+测试扇区仍待板上只读备份和用途核对，不能自动把 App A/B 判为空闲。
+
+以后在确认扇区后，显式启用测试需要同时提供 `-EnableFlashTest`、
+`-ConfirmReservedSector` 和 `-TestSectorAddress`。构建结果将列出准确擦除/编程范围。
+当前没有选择地址或生成已启用擦写的镜像。
 
 ## 地址确认后的验证顺序
 

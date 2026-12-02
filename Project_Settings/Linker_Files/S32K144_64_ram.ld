@@ -86,7 +86,7 @@ SECTIONS
     . = ALIGN(4);
     __CODE_RAM = .;
     __code_ram_start__ = .;
-    *(.code_ram)               /* Custom section for storing code in RAM */
+    KEEP(*(.code_ram))         /* Keep the Flash-command entry available for inspection. */
     __CODE_ROM = .;            /* Symbol is used by start-up for data initialization. */
     __CODE_END = .;            /* No copy */
     __code_ram_end__ = .;

@@ -39,6 +39,13 @@ int main(void)
         led();
     }
 }
+void boot_jump_app(void)
+{
+	uint32_t * add_app = 0x00008000;
+	uint32_t msp_app = add_app[0];
+	uint32_t reset_handler_app = add_app[1];
+	if()
+}
 void led(void)
 {
 	unsigned char session_now = g_uds_server.session;

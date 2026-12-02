@@ -72,3 +72,6 @@ Release_RAM/
 
 # CAN learning command-line build
 build_can/
+build_flash_ram/
+__pycache__/
+*.pyc

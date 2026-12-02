@@ -31,4 +31,10 @@ Boot 链接脚本检查整个加载镜像是否超出 32 KiB，包含初始化�
 
 处理入口依次是 `boot_tp_poll()`、`tp_on_can()`、`request_ready()`、`uds_process()`、`tp_send()` 和 `send_frame()`。调试时在 `uds_process()` 看去掉 TP 帧头后的请求，在 `send_frame()` 看最终发出的 CAN 数据。Expressions 可观察 `g_uds_server.session`、`g_uds_server.security_unlocked`、`g_uds_tx_result` 和 `g_boot_metadata_status`。
 
-下载服务、镜像校验、App 跳转、试运行确认与回滚需要后续接入。台架的 UDS 收发、EEE 掉电保存和 App 扇区擦写都需要板上验证。
+下载服务、镜像校验、App 跳转、试运行确认与回滚需要后续接入。
+
+2026-11-27 用户提供的真实设备截图已确认：USB-CAN2 的 CAN2（索引 1）、500 kbit/s，
+`10 02`、`27 01`、正确 Key 的 `27 02` 得到板端肯定响应；后来一次 `10 02` 显示一发一收。
+此前一次出现重复响应，原因尚未定位，不应视为已经排除。
+S3=60 秒已在代码与主机测试中核对；上位机倒计时仅为本地估计，不单独构成板端超时验证。
+EEE 掉电保存和 App 扇区擦写仍未确认上板通过。当前进度见 `docs/bootloader_progress.md`。

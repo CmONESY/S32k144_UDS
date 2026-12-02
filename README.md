@@ -1,5 +1,15 @@
-## test 分支：UDS TP
-已加入 ISO-TP 与 FlexCAN 适配，入口见 docs/UDS-TP.md；main 已改为正常总线模式。以下第一课回环说明属于历史基线。
+## 当前工程：S32K144 UDS A/B Bootloader（2026-11-29）
+
+当前生成的是 Boot 镜像，尚无 App 启动/下载流程。CAN/ISO-TP、`10 02`、`27 01/02` 和上位机已完成基本实板交互；Flash/EEE 已有代码，尚待实板验证。
+
+- 当前进度与下一步：`docs/bootloader_progress.md`。
+- Boot 构建：`powershell -File tools/build_learning.ps1`，与 IDE 使用 GCC 6.3 / O1 / newlib 配置。
+- 主机测试：`powershell -File tools/test_bootloader.ps1`。
+- 独立 RAM 验证镜像：`powershell -File tools/build_learning.ps1 -Target RamFlashTest`。
+  默认禁用擦写、未选测试地址，不会自动加载到板卡。
+- 上位机使用与实板记录：`host_pc/README.md`、`host_pc/验证记录.md`。
+
+以下第一课回环说明属于历史基线，不代表当前工程状态。
 
 # S32K144 CAN 学习工程 · 第 1 课
 

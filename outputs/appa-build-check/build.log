@@ -1,0 +1,4 @@
+   text	   data	    bss	    dec	    hex	filename
+   9616	    508	   3128	  13252	   33c4	C:\Users\Administrator\workspaceS32DS.3.5\Test\outputs\appa-build-check\APPA.elf
+Verified full rebuild: 12 sources -> C:\Users\Administrator\workspaceS32DS.3.5\Test\outputs\appa-build-check\APPA.elf
+No board connection or programming performed. Linker layout remains unchanged.
