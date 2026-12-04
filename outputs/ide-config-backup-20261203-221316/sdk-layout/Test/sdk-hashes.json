@@ -1,0 +1,367 @@
+[
+  {
+    "Old": "platform\\devices\\callbacks.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\callbacks.h",
+    "Hash": "0E06331572947FDBCD7359E088173B25EE06ADDBB5681074282734BBC4E69B97"
+  },
+  {
+    "Old": "platform\\devices\\devassert.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\devassert.h",
+    "Hash": "2C5E48ED021329EF1AB928E3DC6EFCBA18816987B83E9423BA1F54188823F816"
+  },
+  {
+    "Old": "platform\\devices\\device_registers.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\device_registers.h",
+    "Hash": "6036E36F3B07620680B8672A20261D04E6C32181DB3B3A75E688F965B871813C"
+  },
+  {
+    "Old": "platform\\devices\\floats.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\floats.h",
+    "Hash": "70CB09F66055049771DCC2BE886A0B8D15FAC5F9A9EF490FD2FD79691CFB8258"
+  },
+  {
+    "Old": "platform\\devices\\startup.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\startup.c",
+    "Hash": "DC4676E68E0B655788CBC26A93ED0FA8918DB8A45665B80B0D7BF3A9FCEF85DC"
+  },
+  {
+    "Old": "platform\\devices\\startup.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\startup.h",
+    "Hash": "5F1D78088B7844400FDD02CA691C34195A7384E75C8B630F4A549702C8079DB1"
+  },
+  {
+    "Old": "platform\\devices\\status.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\status.h",
+    "Hash": "BD9A64B145C0F808F796B6AB02416EEC0346531A91617C899AC49190F5A2C5CF"
+  },
+  {
+    "Old": "platform\\devices\\common\\s32_core_cm0.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\common\\s32_core_cm0.h",
+    "Hash": "6E0E14DCCA0FF6F37DAE06DDC454B45FA5608E7E47AEC304330872971C350CE7"
+  },
+  {
+    "Old": "platform\\devices\\common\\s32_core_cm4.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\common\\s32_core_cm4.h",
+    "Hash": "692244BF0114E77BAC6E473A2156ED166D32459776E16EBF6BF025028EF33FD1"
+  },
+  {
+    "Old": "platform\\devices\\S32K144\\S32K144.svd",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\S32K144\\S32K144.svd",
+    "Hash": "844BDFC27610FF879FE80432EE80260471BE65BD4DCE85AA20011C738279F11F"
+  },
+  {
+    "Old": "platform\\devices\\S32K144\\doxygen\\s32k144.dox",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\S32K144\\doxygen\\s32k144.dox",
+    "Hash": "E1841F28EE7828EEAC7DBCDA837BBB0902FADC5FD4BFBBE743909C33231E71EE"
+  },
+  {
+    "Old": "platform\\devices\\S32K144\\include\\readme.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\S32K144\\include\\readme.h",
+    "Hash": "242E82253A658C3DF7588CFFB79FB576F077AAE7691F3880CC038D8AAE493FD1"
+  },
+  {
+    "Old": "platform\\devices\\S32K144\\include\\S32K144_features.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\S32K144\\include\\S32K144_features.h",
+    "Hash": "34CF49DE98B6AACB3C2880190F24244D2488F48B53402E32FDBD08BC482D0DF4"
+  },
+  {
+    "Old": "platform\\devices\\S32K144\\include\\S32K144.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\S32K144\\include\\S32K144.h",
+    "Hash": "96D2EDA5EDFD000F0EC2CF78745DDD874AF37AE0930ABC4DD4D52EBD3C8EE6F4"
+  },
+  {
+    "Old": "platform\\devices\\S32K144\\startup\\system_S32K144.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\S32K144\\startup\\system_S32K144.c",
+    "Hash": "612747399599E025734794B7DEED2389E958F2001800EFA7FC3DB77169814F0A"
+  },
+  {
+    "Old": "platform\\devices\\S32K144\\startup\\system_S32K144.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\S32K144\\startup\\system_S32K144.h",
+    "Hash": "BD2D3AD450E812DB131F8D154AA3AED4A1C6CDB75CDD235161E670635DCBE1B1"
+  },
+  {
+    "Old": "platform\\drivers\\inc\\clock_manager.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\clock_manager.h",
+    "Hash": "2CCF8829F448ADF192E125B93266DA694E6DE8270DC656F9ED87EF9F0D573A07"
+  },
+  {
+    "Old": "platform\\drivers\\inc\\clock.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\clock.h",
+    "Hash": "5A49A731E6FB4E53A2C717EE89BE2A756184BB774BE942D08FFFD95151518224"
+  },
+  {
+    "Old": "platform\\drivers\\inc\\edma_driver.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\edma_driver.h",
+    "Hash": "12FC74EAB86F2AF3DD86EC594C40A61A97581161FC2A204281FD8AC35F7493D1"
+  },
+  {
+    "Old": "platform\\drivers\\inc\\flexcan_driver.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\flexcan_driver.h",
+    "Hash": "373AA41EC06210CB956AC106AAD5AD82A491304FEEC40EC73AFF036A1583CB42"
+  },
+  {
+    "Old": "platform\\drivers\\inc\\ftm_common.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\ftm_common.h",
+    "Hash": "47F8F928CAF982A686FB3908852FFD935CD4C2E3EEE32FD2D4162BA9F8B26A98"
+  },
+  {
+    "Old": "platform\\drivers\\inc\\ftm_pwm_driver.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\ftm_pwm_driver.h",
+    "Hash": "E4137A9D1A68F0CBD19973937051646387F49001DCCE2AC8189A67DC919CF3C7"
+  },
+  {
+    "Old": "platform\\drivers\\inc\\interrupt_manager.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\interrupt_manager.h",
+    "Hash": "F2DCC1FBDAA3CF0163EAF6A856AA83A98EE7593C8476714C497BD443811FBB7B"
+  },
+  {
+    "Old": "platform\\drivers\\inc\\lin_driver.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\lin_driver.h",
+    "Hash": "C92F2E5CA1FF5B124A1AA25F04460BBD7D157AA93E6D41F3A167A24E34BBB2EE"
+  },
+  {
+    "Old": "platform\\drivers\\inc\\lpi2c_driver.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\lpi2c_driver.h",
+    "Hash": "4ED32A7941C05C45368291B1E13929D0DAA304552E3EF2FDC7944FD2AEB9AC3E"
+  },
+  {
+    "Old": "platform\\drivers\\inc\\lpit_driver.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\lpit_driver.h",
+    "Hash": "7F8CB345A804D3FB89A11CC63598CFA2D9C5975C5058EDC56100A53818A0426B"
+  },
+  {
+    "Old": "platform\\drivers\\inc\\lpuart_driver.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\lpuart_driver.h",
+    "Hash": "47BF642CBB94D464C28832969D7A50C61C859E9F16764A29A89CA682895F5A24"
+  },
+  {
+    "Old": "platform\\drivers\\inc\\pins_driver.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\pins_driver.h",
+    "Hash": "29708B7B0641B08BE6B937FB6B2951EBD56A4A716B683C4D7C75C2F87F3585FF"
+  },
+  {
+    "Old": "platform\\drivers\\src\\clock\\S32K1xx\\clock_S32K1xx.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\clock_S32K1xx.c",
+    "Hash": "7DC4AD1BF938A6D4804AD957140C56E47FD7F3880985D0EB6330DDDC67472412"
+  },
+  {
+    "Old": "platform\\drivers\\src\\clock\\S32K1xx\\clock_S32K1xx.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\clock_S32K1xx.h",
+    "Hash": "31D365A9DDE7333643D223F72B31424F62E507CF066F361DE812D1CE2E75D990"
+  },
+  {
+    "Old": "platform\\drivers\\src\\clock\\S32K1xx\\pcc_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\pcc_hw_access.h",
+    "Hash": "BEE9CD245A1B75F40521B397270352CAD9302016780F553B39C3F03AFF443EE3"
+  },
+  {
+    "Old": "platform\\drivers\\src\\clock\\S32K1xx\\pmc_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\pmc_hw_access.h",
+    "Hash": "E83E76CE9903D0E5A5A1F73F969C1EF99B8D02E67227688FDF7CAEC4E8DE36F5"
+  },
+  {
+    "Old": "platform\\drivers\\src\\clock\\S32K1xx\\scg_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\scg_hw_access.h",
+    "Hash": "F07375415041EBBBE3B434DD9E8C94A6F69FAFBBD3254305913C62CD724AFB31"
+  },
+  {
+    "Old": "platform\\drivers\\src\\clock\\S32K1xx\\sim_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\sim_hw_access.h",
+    "Hash": "F9248D00B85561C10758B1197864DB73343EB54AD40D7D118AE508BB53A21B0F"
+  },
+  {
+    "Old": "platform\\drivers\\src\\clock\\S32K1xx\\smc_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\smc_hw_access.h",
+    "Hash": "CA7F06058F9B787DF05490DA4083C044B9D79231865E9326E8DA61A07FEAB232"
+  },
+  {
+    "Old": "platform\\drivers\\src\\edma\\edma_driver.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\edma\\edma_driver.c",
+    "Hash": "7F7C64EAB723125EA9CC90711E4DD88550567304CE685A45E8E49333C1E37D2F"
+  },
+  {
+    "Old": "platform\\drivers\\src\\edma\\edma_hw_access.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\edma\\edma_hw_access.c",
+    "Hash": "4FCF9B6C989ABC64B09C03B9286BB3A23E9C4551054D769361857F282438A8A7"
+  },
+  {
+    "Old": "platform\\drivers\\src\\edma\\edma_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\edma\\edma_hw_access.h",
+    "Hash": "D6679330A220E6F37C1D4847B00D2D9F18A9D6218C1B8672F99239AF63FBD600"
+  },
+  {
+    "Old": "platform\\drivers\\src\\edma\\edma_irq.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\edma\\edma_irq.c",
+    "Hash": "AA1D6A79063814276F4C760712AA744F5DBF8AEF9DB8936ABFD725931CEA8AAF"
+  },
+  {
+    "Old": "platform\\drivers\\src\\edma\\edma_irq.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\edma\\edma_irq.h",
+    "Hash": "4F4C5C0A5CE1CF6FE8FC17F470F09F79149E170E317251389B7BC45E4765443E"
+  },
+  {
+    "Old": "platform\\drivers\\src\\flexcan\\flexcan_driver.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\flexcan\\flexcan_driver.c",
+    "Hash": "1B47A5A308C4AF41CD5E7B4531887E4E74BBD4B9EF3FA965CF1772EE2B1D2399"
+  },
+  {
+    "Old": "platform\\drivers\\src\\flexcan\\flexcan_hw_access.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\flexcan\\flexcan_hw_access.c",
+    "Hash": "857775EAACF0C19806AB3A1CAEF9999BC87822030D81CCA2A43588E72AF50C53"
+  },
+  {
+    "Old": "platform\\drivers\\src\\flexcan\\flexcan_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\flexcan\\flexcan_hw_access.h",
+    "Hash": "B9979D9915AA3FBA07A4AC77560CE0A0CBDC3DC67CFE528696AFF5683350D91A"
+  },
+  {
+    "Old": "platform\\drivers\\src\\flexcan\\flexcan_irq.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\flexcan\\flexcan_irq.c",
+    "Hash": "BF92801111192CB36DEC8C183701EBBE3652C3942D7153016EC828BEF26C9A9B"
+  },
+  {
+    "Old": "platform\\drivers\\src\\flexcan\\flexcan_irq.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\flexcan\\flexcan_irq.h",
+    "Hash": "962FE46692DD0A8D8DDB3B5EA5F526F88CDDC07675E9B24F06FC05A1A40E924C"
+  },
+  {
+    "Old": "platform\\drivers\\src\\ftm\\ftm_common.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\ftm\\ftm_common.c",
+    "Hash": "FD3DD309C8D376C24F51CC5730510399E750C5857684E189CB06D5266A7FA3BD"
+  },
+  {
+    "Old": "platform\\drivers\\src\\ftm\\ftm_hw_access.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\ftm\\ftm_hw_access.c",
+    "Hash": "C71DCD36ABB1763F3D943D8ACB12E184080E447A036E5297CAA28C2909F1D7DF"
+  },
+  {
+    "Old": "platform\\drivers\\src\\ftm\\ftm_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\ftm\\ftm_hw_access.h",
+    "Hash": "0367B8269BAC974A5CA534FBDD35D50E89A0FAB7F7A106577BBBEBD6683FDECF"
+  },
+  {
+    "Old": "platform\\drivers\\src\\ftm\\ftm_pwm_driver.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\ftm\\ftm_pwm_driver.c",
+    "Hash": "34511345FBAA7229A3226C652D943FC974168D7DF5B13701A44D07A269228CBC"
+  },
+  {
+    "Old": "platform\\drivers\\src\\interrupt\\interrupt_manager.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\interrupt\\interrupt_manager.c",
+    "Hash": "48281CC53E548FA00421C8FE51F09F85AA940AD2885386D99A6E75784DED31FE"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lin\\lin_common.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lin\\lin_common.c",
+    "Hash": "98D65B56FF5298D5A733CF7DD501D72281820052FA7F57DA29BD17B641717BE3"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lin\\lin_driver.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lin\\lin_driver.c",
+    "Hash": "2870C714392D54C7E465EA0F682E35B28E5464CDB97CBB83228812819DDF89EB"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lin\\lin_irq.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lin\\lin_irq.c",
+    "Hash": "AF62396016475078245DE829FF6741F352FF5EA6DF8260AEBBE2A9BE5B080BA8"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lpi2c\\lpi2c_driver.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpi2c\\lpi2c_driver.c",
+    "Hash": "172A87EF0E7A24E4072233B44CB13C7F0817FEB344F79F6DC4984ED3A93DE7C6"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lpi2c\\lpi2c_hw_access.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpi2c\\lpi2c_hw_access.c",
+    "Hash": "98D9823FCB099EE1C7852826D692AAEC610966FEDEC101062FE6836C1BE86A90"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lpi2c\\lpi2c_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpi2c\\lpi2c_hw_access.h",
+    "Hash": "313238A7E5F842D68D1860539CA105D24733575B702F3F7CCB09EEF2173389C4"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lpi2c\\lpi2c_irq.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpi2c\\lpi2c_irq.c",
+    "Hash": "7658DF0E3547E5FE6F0578FB0D4F379AFF968F8F80CAFC7B752720252203C8B5"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lpi2c\\lpi2c_irq.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpi2c\\lpi2c_irq.h",
+    "Hash": "584D2552EBCA33D8BC7247CA14127815AB2DEFE1EE7BEEF290EAE0897ABE9455"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lpit\\lpit_driver.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpit\\lpit_driver.c",
+    "Hash": "05206935914B900D6DC652F3F9E5AC1B4038350D12805E2D7360E60F671D3CAB"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lpit\\lpit_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpit\\lpit_hw_access.h",
+    "Hash": "A9348C1F97FC655283B5182A29CA78139664CE0B35ADD25919B0F990DA9FECBD"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lpuart\\lin_lpuart_driver.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpuart\\lin_lpuart_driver.c",
+    "Hash": "413F800851266945E175A7E3A7568D7DAA2B629888B7035FDE008726A3428D72"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lpuart\\lin_lpuart_driver.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpuart\\lin_lpuart_driver.h",
+    "Hash": "D8A43243D5E99B9522AAAEC557AB9AD977B54F75D517BA180072445A2039BB0E"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lpuart\\lpuart_driver.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpuart\\lpuart_driver.c",
+    "Hash": "2E3702C0186618F201CD8629C3B1D423ABC176F482B3C4AF29F40A0B910525C8"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lpuart\\lpuart_hw_access.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpuart\\lpuart_hw_access.c",
+    "Hash": "E4A745EC12A5B63E4F6D4DD88EEC93B8AB8224457F3D897A7E5774CD778E0A93"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lpuart\\lpuart_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpuart\\lpuart_hw_access.h",
+    "Hash": "240E836D735852FFD9CB8A5120AF4596D7901AED4602A3F15B48F32760CF7E3E"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lpuart\\lpuart_irq.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpuart\\lpuart_irq.c",
+    "Hash": "03C79DEE2AFA511AE49BC0F38A1DA8F23DAC57B48EA1D03618E854B2085DEE24"
+  },
+  {
+    "Old": "platform\\drivers\\src\\lpuart\\lpuart_irq.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpuart\\lpuart_irq.h",
+    "Hash": "FA9681D1E897B3DB3A84789E8CD089182A2F42D7441D666B1E5B6C41D446385C"
+  },
+  {
+    "Old": "platform\\drivers\\src\\pins\\pins_driver.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\pins\\pins_driver.c",
+    "Hash": "CE8949069BA4970E1B8CF755401746F369452B80A28DE71445E6638B051ECAEA"
+  },
+  {
+    "Old": "platform\\drivers\\src\\pins\\pins_gpio_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\pins\\pins_gpio_hw_access.h",
+    "Hash": "449BBFD6260DB6EC3F745D4DC593247D0E964281AAEF97F77A40510909BAAA85"
+  },
+  {
+    "Old": "platform\\drivers\\src\\pins\\pins_port_hw_access.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\pins\\pins_port_hw_access.c",
+    "Hash": "ED80A018D50CFEAC67BF71B5A937D917FBBCB177518BB12D024CBC0D8EA243D4"
+  },
+  {
+    "Old": "platform\\drivers\\src\\pins\\pins_port_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\pins\\pins_port_hw_access.h",
+    "Hash": "9BAE38C1A944631A7C7AAC8674A52530089314EC4E8FDDEE1F700EB4C0AFF8C2"
+  },
+  {
+    "Old": "rtos\\osif\\osif_baremetal.c",
+    "New": "S32K144_SDK_4.0.1\\rtos\\osif\\osif_baremetal.c",
+    "Hash": "BD7703C761F6131285013ACCC6328678E09333BBF66E79000D27D0B9273AEE57"
+  },
+  {
+    "Old": "rtos\\osif\\osif.h",
+    "New": "S32K144_SDK_4.0.1\\rtos\\osif\\osif.h",
+    "Hash": "F19E52E8714A8ED7BCAAF712D7C6BE2CD71471C9AB1C6AEA8C8CA5E3E8519604"
+  }
+]

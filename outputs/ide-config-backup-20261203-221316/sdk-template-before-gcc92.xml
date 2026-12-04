@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2020 NXP -->
+    <sdks>
+        <sdk
+            basePath="${S32SDK_S32K1xx_RTM_4.0.1}"
+            cores="$[DEVICE]:$[DEVICE]_$[CORE]"
+            description="S32 SDK RTM 4.0.1 for $[DEVICE]:$[CORE]"
+            internalPath="false"
+            name="$[DEVICE]_SDK"
+            externalId="s32sdk_s32k1xx_rtm_401"
+            langs="c only"
+            tags="uct"
+            targetProjectTemplate="project.base.template"
+            symbols="CPU_$[DEVICE]"
+            targetFolderName="SDK"
+            version="4.0.1">
+            <symbols>
+                <symbol     name="CPU_$[DEVICE]"/>
+            </symbols>
+            <actions>
+                <attachActions executionStep="before">
+                <!-- project preparation -->
+                    <cleanupProjectFolder path="Project_Settings/Linker_Files" backup="true"/>
+                    <cleanupProjectFolder path="Project_Settings/Startup_Code" backup="true"/>
+                    <removeProjectFolder path="include" backup="true"/>
+                    <cleanupProjectFolder path="src" backup="true"/>
+                    <createProjectFolder path="board" buildPath="true"/>
+                </attachActions>
+                <detachActions executionStep="after">
+                    <excludeProjectFolderFromBuildPath path="board"/>
+                </detachActions>
+            </actions>
+            <fragments>
+                <!-- GCC -->
+                <fragment id="gcc_options" name="gcc_options">
+                    <actions>
+                        <attachActions executionStep="before">
+                            <removeOptionValue id="gnu.c.compiler.option.include.paths" value="&quot;${ProjDirPath}/include&quot;"/>
+                            <removeOptionValue id="gnu.cpp.compiler.option.include.paths" value="&quot;${ProjDirPath}/include&quot;"/>
+                            <removeOptionValue id="gnu.both.asm.option.include.paths" value="&quot;${ProjDirPath}/include&quot;"/>
+                            <setOptionValue id="com.nxp.s32ds.cle.arm.mbs.arm32.bare.option.target.instructionset" value="com.nxp.s32ds.cle.arm.mbs.arm32.bare.option.target.instructionset.thumb"/>
+                            <setOptionValue id="com.nxp.s32ds.cle.arm.mbs.arm32.bare.option.target.libraries" value="com.nxp.s32ds.cle.arm.mbs.arm32.bare.option.target.libraries.newlib_nano_noio"/>
+                            <setOptionValue id="com.nxp.s32ds.cle.arm.mbs.arm32.bare.option.target.sysroot" value="--sysroot=&quot;${S32DS_ARM32_NEWLIB_DIR}&quot;"/>
+                            <setOptionValue id="gnu.c.compiler.option.dialect.std" value="gnu.c.compiler.dialect.c99"/>
+                            <setOptionValue id="gnu.c.compiler.option.debugging.level" value="gnu.c.debugging.level.default"/>
+                            <setOptionValue id="gnu.c.compiler.option.warnings.pedantic" value="true"/>
+                            <setOptionValue id="gnu.c.compiler.option.warnings.extrawarn" value="true"/>
+                            <setOptionValue id="gnu.c.compiler.option.optimization.level" value="gnu.c.optimization.level.optimize"/>
+                            <setOptionValue id="gnu.c.compiler.option.warnings.allwarn" value="true"/>
+                            <setOptionValue id="com.freescale.s32ds.cross.gnu.tool.c.compiler.option.warnings.unused" value="true"/>
+                            <setOptionValue id="com.freescale.s32ds.cross.gnu.tool.c.compiler.option.optimization.signedchar" value="false"/>
+                            <setOptionValue id="com.freescale.s32ds.cross.gnu.tool.c.compiler.option.optimization.unsignedbitfields" value="true"/>
+                            <setOptionValue id="com.nxp.s32ds.cle.arm.mbs.arm32.bare.option.target.fpu.abi" value="$[FPU_GCC]"/>
+                            <setOptionValue id="com.nxp.s32ds.cle.arm.mbs.arm32.bare.option.target.fpu.unit" value="$[FPU2_GCC]"/>
+                            <setOptionValue id="com.freescale.s32ds.cross.gnu.tool.c.compiler.option.optimization.nocommon" value="true"/>
+                            <setOptionValue id="com.freescale.s32ds.cross.gnu.tool.c.compiler.option.optimization.datasections" value="true"/>
+                            <setOptionValue id="com.freescale.s32ds.cross.gnu.tool.c.compiler.option.optimization.functionsections" value="true"/>
+                            <setOptionValue id="gnu.c.compiler.option.optimization.flags" value="-fshort-enums -fno-jump-tables -funsigned-char"/>
+                            <setOptionValue id="com.freescale.s32ds.cross.gnu.tool.c.compiler.option.warnings.other" value="-Wstrict-prototypes -Wsign-compare"/>
+                        </attachActions>
+                    </actions>
+                    <sourceFile        copy="true"        copyToProjectPath="Project_Settings/Startup_Code"    path="platform/devices/$[DEVICE]/startup/gcc/startup_$[DEVICE].S"/>
+                </fragment>
+                <!-- GHS -->
+                <fragment id="ghs_options" name="ghs_options">
+                    <actions>
+                        <attachActions executionStep="before">
+                            <removeOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_compiler.project.include_directories" value="&quot;${ProjDirPath}/include&quot;"/>
+                            <removeOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_compiler.project.include_directories" value="&quot;${ProjDirPath}/src&quot;"/>
+                            <setOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_compiler.debugging.debugging_level" value="ghs.managedmake.arm.executable.toolchain.cc_compiler.debugging.debugging_level.multi"/>
+                            <setOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_compiler.optimization.optimization_strategy" value="ghs.managedmake.arm.executable.toolchain.cc_compiler.optimization.optimization_strategy.optimize_for_general_use"/>
+                            <setOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_compiler.c_cplusplus_compiler_data_types.signedness_of_char_type" value="ghs.managedmake.arm.executable.toolchain.cc_compiler.c_cplusplus_compiler_data_types.signedness_of_char_type.unsigned"/>
+                            <setOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_compiler.c_cplusplus_compiler_data_types.signedness_of_bitfields" value="ghs.managedmake.arm.executable.toolchain.cc_compiler.c_cplusplus_compiler_data_types.signedness_of_bitfields.unsigned"/>
+                            <setOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_compiler.c_cplusplus_compiler_data_types.use_smallest_type_possible_for_enum" value="ghs.managedmake.arm.executable.toolchain.cc_compiler.c_cplusplus_compiler_data_types.use_smallest_type_possible_for_enum.on"/>
+                            <setOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_compiler.target_floating_point.floating_point_mode" value="$[FPU_GHS]"/>
+                            <setOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_compiler.target_floating_point.floating_point_coprocessor_version" value="$[FPU2_GHS]"/>
+                            <setOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_compiler.compiler_diagnostics_c_cplusplus_messages.implicit_int_return_type" value="ghs.managedmake.arm.executable.toolchain.cc_compiler.compiler_diagnostics_c_cplusplus_messages.implicit_int_return_type.on"/>
+                            <setOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_compiler.compiler_diagnostics_c_cplusplus_messages.shadow_declarations" value="ghs.managedmake.arm.executable.toolchain.cc_compiler.compiler_diagnostics_c_cplusplus_messages.shadow_declarations.on"/>
+                            <setOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_compiler.compiler_diagnostics_c_cplusplus_messages.trigraphs" value="ghs.managedmake.arm.executable.toolchain.cc_compiler.compiler_diagnostics_c_cplusplus_messages.trigraphs.on"/>
+                            <setOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_compiler.compiler_diagnostics_c_cplusplus_messages.undefined_preprocessor_symbols" value="ghs.managedmake.arm.executable.toolchain.cc_compiler.compiler_diagnostics_c_cplusplus_messages.undefined_preprocessor_symbols.on"/>
+                            <setOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_compiler.compiler_diagnostics_c_cplusplus_messages.unknown_pragma_directives" value="ghs.managedmake.arm.executable.toolchain.cc_compiler.compiler_diagnostics_c_cplusplus_messages.unknown_pragma_directives.warnings"/>
+                            <setOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_compiler.c_cplusplus_compiler_c_cplusplus_data_allocation.allocation_of_uninitialized_global_variables" value="ghs.managedmake.arm.executable.toolchain.cc_compiler.c_cplusplus_compiler_c_cplusplus_data_allocation.allocation_of_uninitialized_global_variables.treat_as_unique_definitions"/>
+                            <setOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_linker.linker_linker_optimizations.deletion_of_unused_functions" value="ghs.managedmake.arm.executable.toolchain.cc_linker.linker_linker_optimizations.deletion_of_unused_functions.on"/>
+                            <setOptionValue id="ghs.managedmake.arm.executable.toolchain.cc_linker.linker_linker_optimizations.link_time_ignore_debug_references" value="ghs.managedmake.arm.executable.toolchain.cc_linker.linker_linker_optimizations.link_time_ignore_debug_references.on"/>
+                        </attachActions>
+                    </actions>
+                    <sourceFile        copy="true"        copyToProjectPath="Project_Settings/Startup_Code"    path="platform/devices/$[DEVICE]/startup/ghs/startup_$[DEVICE].s"/>
+                </fragment>
+                <!-- IAR options -->
+                <fragment id="iar_options" name="iar_options" >
+                    <actions>
+                        <attachActions executionStep="before">
+                            <removeOptionValue id="iar.arm.toolchain.compiler.option.incPaths.v8.0.0" value="&quot;${ProjDirPath}/include&quot;"/>
+                            <addOptionValue id="iar.arm.toolchain.compiler.option.cpuMode.v8.0.0" value="iar.arm.toolchain.compiler.option.cpuMode.thumb.v8.0.0"/>
+                            <addOptionValue id="iar.arm.toolchain.compiler.option.optLevel.v8.0.0" value="iar.arm.toolchain.compiler.option.optLevel.low.v8.0.0"/>
+                            <addOptionValue id="iar.arm.toolchain.compiler.option.treatAllWarningsAsErrors.v8.0.0" value="true"/>
+                            <addOptionValue id="iar.arm.toolchain.compiler.option.cdialect.v8.0.0" value="iar.arm.toolchain.compiler.option.cdialect.c99.v8.0.0"/>
+                            <addOptionValue id="iar.arm.toolchain.linker.option.entryOverride.v8.0.0" value="true"/>
+                            <addOptionValue id="iar.arm.toolchain.option.OGFpuProcessor::descriptor.v8.0.0" value="$[FPU_IAR]"/>
+                            <addOptionValue id="iar.arm.toolchain.option.OGFpuProcessor::descriptor2.v8.0.0" value="$[FPU2_IAR]"/>
+                            <addOptionValue id="iar.arm.toolchain.linker.option.programEntry.v8.0.0" value="Reset_Handler"/>
+                        </attachActions>
+                    </actions>
+                    <sourceFile copy="true" copyToProjectPath="Project_Settings/Startup_Code" path="platform/devices/$[DEVICE]/startup/iar/startup_$[DEVICE].s"/>
+                </fragment>
+            </fragments>
+            <!-- GCC -->
+            <toolchain alias="Debug (GCC) Appl" id="com.nxp.s32ds.cle.arm.mbs.arm32.bare.toolchain.debug">
+                <fragmentRef id="gcc_options" />
+                <linkerFile copy="true" copyToProjectPath="Project_Settings/Linker_Files" path="platform/devices/$[DEVICE]/linker/gcc/$[DEVICE]_$[BIT]_flash.ld" configurations="Debug_FLASH"/>
+            </toolchain>
+
+            <toolchain alias="Debug_RAM (GCC) Appl" id="com.nxp.s32ds.cle.arm.mbs.arm32.bare.toolchain.debug.ram">
+                <fragmentRef id="gcc_options" />
+                <linkerFile copy="true" copyToProjectPath="Project_Settings/Linker_Files" path="platform/devices/$[DEVICE]/linker/gcc/$[DEVICE]_$[BIT]_ram.ld" configurations="Debug_RAM"/>
+            </toolchain>
+
+            <toolchain alias="Release (GCC) Appl" id="com.nxp.s32ds.cle.arm.mbs.arm32.bare.toolchain.release">
+                <fragmentRef id="gcc_options" />
+                <linkerFile copy="true" copyToProjectPath="Project_Settings/Linker_Files" path="platform/devices/$[DEVICE]/linker/gcc/$[DEVICE]_$[BIT]_flash.ld" configurations="Release_FLASH"/>
+            </toolchain>
+
+            <toolchain alias="Release_RAM (GCC) Appl" id="com.nxp.s32ds.cle.arm.mbs.arm32.bare.toolchain.release.ram">
+                <fragmentRef id="gcc_options" />
+                <linkerFile copy="true" copyToProjectPath="Project_Settings/Linker_Files" path="platform/devices/$[DEVICE]/linker/gcc/$[DEVICE]_$[BIT]_ram.ld" configurations="Release_RAM"/>
+            </toolchain>
+
+            <!-- GHS -->
+            <toolchain alias="Debug (GHS) Appl" id="com.nxp.s32ds.cle.arm.mbs.ghs.toolchain.debug">
+                <fragmentRef id="ghs_options" />
+                <linkerFile copy="true" copyToProjectPath="Project_Settings/Linker_Files" path="platform/devices/$[DEVICE]/linker/ghs/$[DEVICE]_$[BIT]_flash.ld" configurations="Debug_FLASH"/>
+            </toolchain>
+
+            <toolchain alias="Debug_RAM (GHS) Appl" id="com.nxp.s32ds.cle.arm.mbs.ghs.toolchain.debug.ram">
+                <fragmentRef id="ghs_options" />
+                <linkerFile copy="true" copyToProjectPath="Project_Settings/Linker_Files" path="platform/devices/$[DEVICE]/linker/ghs/$[DEVICE]_$[BIT]_ram.ld" configurations="Debug_RAM"/>
+            </toolchain>
+
+            <toolchain alias="Release (GHS) Appl" id="com.nxp.s32ds.cle.arm.mbs.ghs.toolchain.release">
+                <fragmentRef id="ghs_options" />
+                <linkerFile copy="true" copyToProjectPath="Project_Settings/Linker_Files" path="platform/devices/$[DEVICE]/linker/ghs/$[DEVICE]_$[BIT]_flash.ld" configurations="Release_FLASH"/>
+            </toolchain>
+
+            <toolchain alias="Release_RAM (GHS) Appl" id="com.nxp.s32ds.cle.arm.mbs.ghs.toolchain.release.ram">
+                <fragmentRef id="ghs_options" />
+                <linkerFile copy="true" copyToProjectPath="Project_Settings/Linker_Files" path="platform/devices/$[DEVICE]/linker/ghs/$[DEVICE]_$[BIT]_ram.ld" configurations="Release_RAM"/>
+            </toolchain>
+
+            <!-- IAR -->
+            <toolchain alias="Debug/Debug_RAM (IAR) App" id="iar.arm.toolchain.project.exe.configuration.debug.toolchain.v8.0.0">
+                <fragmentRef id="iar_options" />
+                <linkerFile copy="true" copyToProjectPath="Project_Settings/Linker_Files" path="platform/devices/$[DEVICE]/linker/iar/$[DEVICE]_$[BIT]_ram.icf" configurations="Debug_RAM"/>
+                <linkerFile copy="true" copyToProjectPath="Project_Settings/Linker_Files" path="platform/devices/$[DEVICE]/linker/iar/$[DEVICE]_$[BIT]_flash.icf" configurations="Debug"/>
+            </toolchain>
+
+            <toolchain alias="Release (IAR) App" id="iar.arm.toolchain.project.exe.configuration.release.toolchain.v8.0.0">
+                <fragmentRef id="iar_options_app" />
+                <linkerFile copy="true" copyToProjectPath="Project_Settings/Linker_Files" path="platform/devices/$[DEVICE]/linker/iar/$[DEVICE]_$[BIT]_flash.icf" configurations="Release"/>
+            </toolchain>
+
+            <headerFolder
+                copy="false"
+                path="platform/">
+            </headerFolder>
+            <headerFolder
+                copy="false"
+                path="platform/devices/">
+            </headerFolder>
+            <headerFolder
+                copy="false"
+                path="platform/devices/common/">
+            </headerFolder>
+            <headerFolder
+                copy="false"
+                path="platform/devices/$[DEVICE]/include/">
+            </headerFolder>
+            <headerFolder
+                copy="false"
+                path="platform/devices/$[DEVICE]/startup/">
+            </headerFolder>
+            <headerFolder
+                copy="false"
+                path="platform/drivers/inc/">
+            </headerFolder>
+            <headerFile     copy="true"     copyToProjectPath="board"   path="tools/wizard_data/S32_DS_Integration/S32K1xx/board/sdk_project_config.h"/>
+            <sourceFile     copy="true"     path="platform/devices/$[DEVICE]/startup/system_$[DEVICE].c"/>
+            <sourceFile     copy="true"     copyToProjectPath="src"     path="tools/wizard_data/S32_DS_Integration/S32K1xx/main.c"    toOpen="true"/>
+            <headerFile     copy="true"     path="platform/devices/common/$[S32_CORE].h"/>
+            <headerFile     copy="true"     path="platform/devices/startup.h"/>
+            <sourceFile     copy="true"     path="platform/devices/startup.c"/>
+            <headerFile     copy="true"     path="platform/devices/callbacks.h"/>
+            <headerFile     copy="true"     path="platform/devices/devassert.h"/>
+            <headerFile     copy="true"     path="platform/devices/device_registers.h"/>
+            <headerFile     copy="true"     path="platform/devices/status.h"/>
+            <headerFile     copy="true"     path="platform/devices/$[DEVICE]/include/$[DEVICE].h"/>
+            <headerFile     copy="true"     path="platform/devices/$[DEVICE]/include/$[DEVICE]_features.h"/>
+            <!--Add clock driver by default to the project-->
+            <headerFile     copy="true"     path="platform/drivers/inc/clock.h"/>
+            <sourceFile     copy="true"     path="platform/drivers/src/clock/S32K1xx/clock_S32K1xx.c"/>
+            <headerFile     copy="true"     path="platform/drivers/src/clock/S32K1xx/clock_S32K1xx.h"/>
+            <headerFile     copy="true"     path="platform/drivers/src/clock/S32K1xx/pcc_hw_access.h"/>
+            <headerFile     copy="true"     path="platform/drivers/src/clock/S32K1xx/pmc_hw_access.h"/>
+            <headerFile     copy="true"     path="platform/drivers/src/clock/S32K1xx/scg_hw_access.h"/>
+            <headerFile     copy="true"     path="platform/drivers/src/clock/S32K1xx/sim_hw_access.h"/>
+            <headerFile     copy="true"     path="platform/drivers/src/clock/S32K1xx/smc_hw_access.h"/>
+            <!--Add pins driver by default to the project-->
+            <resourceFile   copy="true"     path="platform/drivers/inc/pins_driver.h"/>
+            <resourceFile   copy="true"     path="platform/drivers/src/pins/pins_driver.c"/>
+            <resourceFile   copy="true"     path="platform/drivers/src/pins/pins_port_hw_access.c"/>
+            <resourceFile   copy="true"     path="platform/drivers/src/pins/pins_port_hw_access.h"/>
+            <resourceFile   copy="true"     path="platform/drivers/src/pins/pins_gpio_hw_access.h"/>
+            <!--Add interrupt driver by default to the project-->
+            <resourceFile   copy="true"     path="platform/drivers/inc/interrupt_manager.h"/>
+            <resourceFile   copy="true"     path="platform/drivers/src/interrupt/interrupt_manager.c"/>
+        </sdk>
+    </sdks>

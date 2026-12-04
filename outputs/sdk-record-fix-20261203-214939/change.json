@@ -1,0 +1,11 @@
+{
+  "project": "Test",
+  "old_target": "SDK/S32K144_SDK_4.0.1",
+  "new_target": "SDK",
+  "backup": "C:\\Users\\Administrator\\workspaceS32DS.3.5\\Test\\outputs\\sdk-record-fix-20261203-214939\\com.nxp.s32ds.cle.ide.sdk.attached.sdks.data.prefs.before",
+  "only_target_folder_changed": true,
+  "source_or_linker_changes": false,
+  "appa_changed": false,
+  "ide_reload_verified": false,
+  "command_line_build_passed": true
+}

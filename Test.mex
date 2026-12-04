@@ -118,7 +118,7 @@
                         <pin_feature name="direction" value="OUTPUT"/>
                         <pin_feature name="PE" value="state_0"/>
                         <pin_feature name="DSE" value="state_1"/>
-                        <pin_feature name="initValue" value="state_0"/>
+                        <pin_feature name="initValue" value="state_1"/>
                      </pin_features>
                   </pin>
                   <pin peripheral="JTAG" signal="tclk" pin_num="96" pin_signal="PTC4"/>

@@ -1,0 +1,35 @@
+Board inspection (read-only, existing S32DS suspended debug session)
+
+Backup: pflash.bin
+Read range: [0x00000000, 0x00080000), size 524288 bytes.
+No erase/program operation performed. Target left suspended in app_a_check().
+
+Actual board words:
+0x00000000: 0x20007000, 0x00000411
+0x00008000: 0x685B687B, 0xF303FA02
+0x00044000: 0xFFFFFFFF, 0xFFFFFFFF
+
+Expected APPA Debug_FLASH ELF vector:
+0x00008000: 0x20007000, 0x00008401
+
+All four current Test/Debug_FLASH/Test.elf Flash LOAD segments match the board.
+Boot image load ends at 0x000058D8 (exclusive).
+All three current APPA/Debug_FLASH/APPA.elf Flash LOAD segments differ from the board.
+APPA image load range: [0x00008000, 0x0000A7B4).
+
+App A basic vector validation correctly fails on the initial MSP range check.
+The exact source of existing App A data was not established.
+App B contains 204 non-FF bytes; do not assume the entire slot is blank.
+
+For a future SECTOR-ONLY programming of this exact APPA ELF, the three 4 KiB
+sectors covering the image are [0x00008000, 0x0000B000):
+0x00008000..0x00008FFF
+0x00009000..0x00009FFF
+0x0000A000..0x0000AFFF
+This is the proposed required sector coverage, not an already executed erase.
+Programmer erase mode and preservation of other sectors must be confirmed first.
+
+Readback SHA256 by partition:
+Boot [0x00000000,0x00008000): 01b5a3cc02a4cefaffd92be0b388cfd4bc5796a88e5108fea913b8976bf0f296
+AppA [0x00008000,0x00044000): 01a58f4b00028c9f0a57f3fda1dceb6308016a65c181ddec8428e172b4c9dbe8
+AppB [0x00044000,0x00080000): b231442160a8dc04355e49bf574e3b39ad1a05007534b22aeb038aae795fef0d

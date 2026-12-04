@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <projectDescription>
 	<name>Test</name>
 	<comment>
@@ -91,4 +91,4 @@
 			<locationURI>s32sdk_s32k1xx_rtm_401/platform/drivers/src/clock/S32K1xx/doxygen/clock_S32K1xx.dox</locationURI>
 		</link>
 	</linkedResources>
-</projectDescription>
+<variableList><variable><name>s32sdk_s32k1xx_rtm_401</name><value>file:/D:/S32kDesignStudio/S32DS/software/S32SDK_S32K1XX_RTM_4.0.1</value></variable></variableList></projectDescription>

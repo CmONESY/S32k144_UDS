@@ -1,0 +1,152 @@
+[
+  {
+    "Old": "rtos\\osif\\osif_baremetal.c",
+    "New": "S32K144_SDK_4.0.1\\rtos\\osif\\osif_baremetal.c",
+    "Hash": "BD7703C761F6131285013ACCC6328678E09333BBF66E79000D27D0B9273AEE57"
+  },
+  {
+    "Old": "rtos\\osif\\osif.h",
+    "New": "S32K144_SDK_4.0.1\\rtos\\osif\\osif.h",
+    "Hash": "F19E52E8714A8ED7BCAAF712D7C6BE2CD71471C9AB1C6AEA8C8CA5E3E8519604"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\devices\\callbacks.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\callbacks.h",
+    "Hash": "0E06331572947FDBCD7359E088173B25EE06ADDBB5681074282734BBC4E69B97"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\devices\\devassert.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\devassert.h",
+    "Hash": "2C5E48ED021329EF1AB928E3DC6EFCBA18816987B83E9423BA1F54188823F816"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\devices\\device_registers.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\device_registers.h",
+    "Hash": "6036E36F3B07620680B8672A20261D04E6C32181DB3B3A75E688F965B871813C"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\devices\\startup.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\startup.c",
+    "Hash": "DC4676E68E0B655788CBC26A93ED0FA8918DB8A45665B80B0D7BF3A9FCEF85DC"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\devices\\startup.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\startup.h",
+    "Hash": "5F1D78088B7844400FDD02CA691C34195A7384E75C8B630F4A549702C8079DB1"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\devices\\status.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\status.h",
+    "Hash": "BD9A64B145C0F808F796B6AB02416EEC0346531A91617C899AC49190F5A2C5CF"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\devices\\common\\s32_core_cm4.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\common\\s32_core_cm4.h",
+    "Hash": "692244BF0114E77BAC6E473A2156ED166D32459776E16EBF6BF025028EF33FD1"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\devices\\S32K144\\include\\S32K144_features.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\S32K144\\include\\S32K144_features.h",
+    "Hash": "34CF49DE98B6AACB3C2880190F24244D2488F48B53402E32FDBD08BC482D0DF4"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\devices\\S32K144\\include\\S32K144.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\S32K144\\include\\S32K144.h",
+    "Hash": "96D2EDA5EDFD000F0EC2CF78745DDD874AF37AE0930ABC4DD4D52EBD3C8EE6F4"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\devices\\S32K144\\startup\\system_S32K144.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\devices\\S32K144\\startup\\system_S32K144.c",
+    "Hash": "612747399599E025734794B7DEED2389E958F2001800EFA7FC3DB77169814F0A"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\clock.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\clock.h",
+    "Hash": "5A49A731E6FB4E53A2C717EE89BE2A756184BB774BE942D08FFFD95151518224"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\interrupt_manager.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\interrupt_manager.h",
+    "Hash": "F2DCC1FBDAA3CF0163EAF6A856AA83A98EE7593C8476714C497BD443811FBB7B"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\lpit_driver.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\lpit_driver.h",
+    "Hash": "7F8CB345A804D3FB89A11CC63598CFA2D9C5975C5058EDC56100A53818A0426B"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\pins_driver.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\inc\\pins_driver.h",
+    "Hash": "29708B7B0641B08BE6B937FB6B2951EBD56A4A716B683C4D7C75C2F87F3585FF"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\clock_S32K1xx.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\clock_S32K1xx.c",
+    "Hash": "7DC4AD1BF938A6D4804AD957140C56E47FD7F3880985D0EB6330DDDC67472412"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\clock_S32K1xx.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\clock_S32K1xx.h",
+    "Hash": "31D365A9DDE7333643D223F72B31424F62E507CF066F361DE812D1CE2E75D990"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\pcc_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\pcc_hw_access.h",
+    "Hash": "BEE9CD245A1B75F40521B397270352CAD9302016780F553B39C3F03AFF443EE3"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\pmc_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\pmc_hw_access.h",
+    "Hash": "E83E76CE9903D0E5A5A1F73F969C1EF99B8D02E67227688FDF7CAEC4E8DE36F5"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\scg_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\scg_hw_access.h",
+    "Hash": "F07375415041EBBBE3B434DD9E8C94A6F69FAFBBD3254305913C62CD724AFB31"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\sim_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\sim_hw_access.h",
+    "Hash": "F9248D00B85561C10758B1197864DB73343EB54AD40D7D118AE508BB53A21B0F"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\smc_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\clock\\S32K1xx\\smc_hw_access.h",
+    "Hash": "CA7F06058F9B787DF05490DA4083C044B9D79231865E9326E8DA61A07FEAB232"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\interrupt\\interrupt_manager.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\interrupt\\interrupt_manager.c",
+    "Hash": "48281CC53E548FA00421C8FE51F09F85AA940AD2885386D99A6E75784DED31FE"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpit\\lpit_driver.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpit\\lpit_driver.c",
+    "Hash": "05206935914B900D6DC652F3F9E5AC1B4038350D12805E2D7360E60F671D3CAB"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpit\\lpit_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\lpit\\lpit_hw_access.h",
+    "Hash": "A9348C1F97FC655283B5182A29CA78139664CE0B35ADD25919B0F990DA9FECBD"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\pins\\pins_driver.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\pins\\pins_driver.c",
+    "Hash": "CE8949069BA4970E1B8CF755401746F369452B80A28DE71445E6638B051ECAEA"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\pins\\pins_gpio_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\pins\\pins_gpio_hw_access.h",
+    "Hash": "449BBFD6260DB6EC3F745D4DC593247D0E964281AAEF97F77A40510909BAAA85"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\pins\\pins_port_hw_access.c",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\pins\\pins_port_hw_access.c",
+    "Hash": "ED80A018D50CFEAC67BF71B5A937D917FBBCB177518BB12D024CBC0D8EA243D4"
+  },
+  {
+    "Old": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\pins\\pins_port_hw_access.h",
+    "New": "S32K144_SDK_4.0.1\\platform\\drivers\\src\\pins\\pins_port_hw_access.h",
+    "Hash": "9BAE38C1A944631A7C7AAC8674A52530089314EC4E8FDDEE1F700EB4C0AFF8C2"
+  }
+]

@@ -61,7 +61,7 @@ BOARD_InitPins:
   - {pin_num: '21', peripheral: PORTD, signal: 'port, 16', pin_signal: PTD16, direction: OUTPUT, DSE: state_1, initValue: state_0}
   - {pin_num: '22', peripheral: PORTD, signal: 'port, 15', pin_signal: PTD15, direction: OUTPUT, DSE: state_1, initValue: state_1}
   - {pin_num: '3', peripheral: PORTD, signal: 'port, 1', pin_signal: PTD1, direction: OUTPUT, DSE: state_1}
-  - {pin_num: '4', peripheral: PORTD, signal: 'port, 0', pin_signal: PTD0, direction: OUTPUT, PE: state_0, DSE: state_1, initValue: state_0}
+  - {pin_num: '4', peripheral: PORTD, signal: 'port, 0', pin_signal: PTD0, direction: OUTPUT, PE: state_0, DSE: state_1, initValue: state_1}
   - {pin_num: '96', peripheral: JTAG, signal: tclk, pin_signal: PTC4}
   - {pin_num: '95', peripheral: JTAG, signal: tdi, pin_signal: PTC5}
   - {pin_num: '92', peripheral: JTAG, signal: tdo, pin_signal: PTA10, PE: state_1}
@@ -347,7 +347,7 @@ pin_settings_config_t g_pin_mux_InitConfigArr0[NUM_OF_CONFIGURED_PINS0] = {
         .gpioBase        = PTD,
         .direction       = GPIO_OUTPUT_DIRECTION,
         .digitalFilter   = false,
-        .initValue       = 0U,
+        .initValue       = 1U,
     },
     {
         .base            = PORTD,

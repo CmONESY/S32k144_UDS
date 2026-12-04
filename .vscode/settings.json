@@ -62,5 +62,6 @@
       "matchCommandLine": true
     }
   },
-  "idf.currentSetup": "D:\\Espressif\\v5.5.5\\esp-idf"
+  "idf.currentSetup": "D:\\Espressif\\v5.5.5\\esp-idf",
+  "cmake.sourceDirectory": "C:/Users/Administrator/workspaceS32DS.3.5/Test/esp32"
 }
