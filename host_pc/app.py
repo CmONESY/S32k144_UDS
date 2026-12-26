@@ -25,7 +25,13 @@ def main():
                 QFontDatabase.addApplicationFont(str(path))
     app.setFont(QFont("Microsoft YaHei UI", 10))
     app.setStyle("Fusion")
-    window = MainWindow(args.simulate or bool(args.smoke_test))
+    settings = None
+    if args.smoke_test:
+        # 验收只读写测试目录中的收藏，不碰用户自己的常用指令。
+        from PySide6.QtCore import QSettings
+        settings = QSettings(str(Path(args.smoke_test).resolve() / "test.ini"), QSettings.Format.IniFormat)
+        settings.clear()
+    window = MainWindow(args.simulate or bool(args.smoke_test), settings)
     window.show()
     if args.smoke_test:
         from uds_console.smoke import run_gui_smoke

@@ -4,15 +4,16 @@ import math
 from pathlib import Path
 import time
 
-from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QColor
+from PySide6.QtCore import Qt, QTimer, QSettings
+from PySide6.QtGui import QColor, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QComboBox, QFileDialog, QFrame,
-    QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLayout, QMainWindow, QPushButton,
+    QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLayout, QLineEdit, QMainWindow, QPushButton,
     QScrollArea, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 from .can_backend import ConnectionConfig
 from .client import DiagnosticState
-from .protocol import S3_SECONDS, calculate_key
+from .protocol import (REQUEST_ID, S3_SECONDS, ProtocolError, calculate_key,
+                       encode_single_frame, hex_bytes, parse_request)
 from .worker import DiagnosticWorker
 
 STYLE = """
@@ -34,9 +35,11 @@ QPushButton:focus { border: 2px solid #2563EB; }
 QPushButton#primary { background: #2563EB; color: white; border-color: #2563EB; }
 QPushButton#primary:hover { background: #1D4ED8; }
 QPushButton:disabled { color: #94A3B8; background: #F1F5F9; border-color: #E2E8F0; }
-QComboBox, QSpinBox { background: white; color: #1E293B; border: 1px solid #CBD5E1;
+QComboBox, QSpinBox, QLineEdit { background: white; color: #1E293B; border: 1px solid #CBD5E1;
     border-radius: 5px; min-height: 30px; padding: 3px 9px; }
-QComboBox:focus, QSpinBox:focus { border-color: #2563EB; }
+QComboBox:focus, QSpinBox:focus, QLineEdit:focus { border-color: #2563EB; }
+QLineEdit { font-family: Consolas, 'Microsoft YaHei UI'; font-size: 15px; }
+QLabel#preview { color: #475569; font-family: Consolas, 'Microsoft YaHei UI'; font-size: 13px; }
 QTableWidget { background: white; color: #334155; border: 0; gridline-color: #EEF2F6;
     selection-background-color: #DBEAFE; selection-color: #1E293B; font-family: Consolas; font-size: 12px; }
 QHeaderView::section { background: #F8FAFC; color: #64748B; border: 0;
@@ -56,14 +59,14 @@ def panel():
     frame = QFrame()
     frame.setObjectName("panel")
     layout = QVBoxLayout(frame)
-    layout.setContentsMargins(18, 15, 18, 15)
-    layout.setSpacing(12)
+    layout.setContentsMargins(18, 11, 18, 11)
+    layout.setSpacing(8)
     layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
     return frame, layout
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, simulated=False):
+    def __init__(self, simulated=False, settings=None):
         super().__init__()
         self.setWindowTitle("S32K144 · UDS 诊断台")
         self.resize(1240, 880)
@@ -72,6 +75,15 @@ class MainWindow(QMainWindow):
         self.busy = False
         self.state = DiagnosticState()
         self.entries = []
+        self.settings = settings if settings is not None else QSettings(
+            QSettings.Format.IniFormat, QSettings.Scope.UserScope, "S32K144", "UDSConsole")
+        self.favorites = []
+        for text in self.settings.value("commands", "", type=str).splitlines():
+            try:
+                self.favorites.append(parse_request(text))
+            except ProtocolError:
+                continue  # 忽略手工编辑过的无效收藏，不影响连接。
+        self.custom_payload = None
         self.worker = DiagnosticWorker(self)
         self._build(simulated)
         self.setStyleSheet(STYLE)
@@ -96,13 +108,12 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(scroll)
         layout = QVBoxLayout(root)
         layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
-        layout.setContentsMargins(24, 20, 24, 16)
-        layout.setSpacing(14)
+        layout.setContentsMargins(22, 14, 22, 12)
+        layout.setSpacing(10)
         top = QHBoxLayout()
         titles = QVBoxLayout()
         titles.addWidget(label("S32K144  /  BOOTLOADER LAB", "eyebrow"))
         titles.addWidget(label("UDS 诊断台", "title"))
-        titles.addWidget(label("从一条请求开始，观察 CAN → ISO-TP → UDS 的完整交互。", "subtitle"))
         top.addLayout(titles)
         top.addStretch()
         self.connection_badge = label("设备未连接", "badge")
@@ -194,7 +205,8 @@ class MainWindow(QMainWindow):
             column.addWidget(helper)
             steps.addLayout(column, 1)
         box.addLayout(steps)
-        self.feedback = label("先连接设备，再按 1 → 2 → 3 完成安全解锁。", "feedback")
+        self._build_custom(box)
+        self.feedback = label("先连接设备，再选择快捷操作或发送自定义指令。", "feedback")
         self.feedback.setWordWrap(True)
         box.addWidget(self.feedback)
         layout.addWidget(frame)
@@ -205,6 +217,7 @@ class MainWindow(QMainWindow):
         self.log_count = label("0 条", "muted")
         head.addWidget(self.log_count)
         head.addStretch()
+        head.addWidget(label("保留最近 2000 条", "muted"))
         clear = QPushButton("清空")
         clear.clicked.connect(self._clear_logs)
         export = QPushButton("导出 CSV")
@@ -225,7 +238,98 @@ class MainWindow(QMainWindow):
         self.table.setMinimumHeight(150)
         box.addWidget(self.table)
         layout.addWidget(frame, 1)
-        layout.addWidget(label("台架学习版  ·  仅支持现有会话与安全访问  ·  无 Flash 擦写 / 固件下载  ·  日志保留最近 2000 条", "muted"))
+
+    def _build_custom(self, box):
+        row = QHBoxLayout()
+        row.setSpacing(9)
+        row.addWidget(label("自定义 UDS", "section"))
+        self.presets = QComboBox()
+        self.presets.setAccessibleName("常用指令，仅填入")
+        self.presets.setFixedWidth(172)
+        self._load_presets()
+        self.presets.activated.connect(self._select_preset)
+        row.addWidget(self.presets)
+        self.command = QLineEdit()
+        self.command.setAccessibleName("自定义 UDS 指令")
+        self.command.setPlaceholderText("输入 3E 00 或 22F189，无需长度和补零")
+        self.command.setClearButtonEnabled(True)
+        self.command.textChanged.connect(self._preview_request)
+        row.addWidget(self.command, 1)
+        self.favorite_button = QPushButton("收藏")
+        self.favorite_button.setMinimumWidth(92)
+        self.favorite_button.clicked.connect(self._toggle_favorite)
+        row.addWidget(self.favorite_button)
+        self.send_button = QPushButton("发送指令")
+        self.send_button.setObjectName("primary")
+        self.send_button.setToolTip("发送一次（输入框内按 Enter）")
+        self.send_button.clicked.connect(self._send_custom)
+        row.addWidget(self.send_button)
+        box.addLayout(row)
+        self.preview = label("", "preview")
+        box.addWidget(self.preview)
+        self._preview_request("")
+        for key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            shortcut = QShortcut(QKeySequence(key), self.command)
+            shortcut.setContext(Qt.ShortcutContext.WidgetShortcut)
+            shortcut.setAutoRepeat(False)
+            shortcut.activated.connect(self._send_custom)
+
+    def _load_presets(self):
+        self.presets.clear()
+        self.presets.addItem("常用指令")
+        for request in self.favorites:
+            self.presets.addItem("★  " + hex_bytes(request), hex_bytes(request))
+        if self.favorites:
+            self.presets.insertSeparator(self.presets.count())
+        for text, title in [("3E 00", "保持会话"), ("3E 80", "抑制肯定响应"),
+                            ("22 F1 89", "读取版本"), ("10 03", "扩展会话")]:
+            self.presets.addItem(f"{text}   {title}", text)
+
+    def _select_preset(self, index):
+        text = self.presets.itemData(index)
+        self.presets.setCurrentIndex(0)
+        if text:
+            self.command.setText(text)  # 只填入，等待用户确认发送。
+            self.command.setFocus()
+
+    def _preview_request(self, text):
+        self.custom_payload = None
+        self.preview.setStyleSheet("")
+        try:
+            self.custom_payload = parse_request(text)
+            data = hex_bytes(encode_single_frame(self.custom_payload))
+            self.preview.setText(f"发送预览   {REQUEST_ID:03X}    {data}     ·     UDS {len(self.custom_payload)} 字节")
+        except ProtocolError as exc:
+            if text.strip():
+                self.preview.setText(str(exc))
+                self.preview.setStyleSheet("color: #B91C1C;")
+            else:
+                self.preview.setText("输入 1～7 字节十六进制数据，自动生成 CAN 单帧。选取常用指令只填入，不发送。")
+        self.favorite_button.setText("取消收藏" if self.custom_payload in self.favorites else "收藏")
+        self.favorite_button.setEnabled(self.custom_payload is not None)
+        self.send_button.setEnabled(self.connected and not self.busy and self.custom_payload is not None)
+
+    def _toggle_favorite(self):
+        request = self.custom_payload
+        if not request:
+            return
+        items = self.favorites.copy()
+        if request in items:
+            items.remove(request)
+        else:
+            items.insert(0, request)
+        self.settings.setValue("commands", "\n".join(hex_bytes(item) for item in items))
+        self.settings.sync()
+        if self.settings.status() != QSettings.Status.NoError:
+            self._result(False, "保存收藏失败，请检查用户配置目录是否可写")
+            return
+        self.favorites = items
+        self._load_presets()
+        self._preview_request(self.command.text())
+
+    def _send_custom(self):
+        if self.custom_payload is not None:
+            self._action(self.custom_payload)
 
     def _toggle_connection(self):
         if self.busy:
@@ -242,8 +346,8 @@ class MainWindow(QMainWindow):
         if not self.connected or self.busy:
             return
         self._busy_changed(True)  # 同一事件循环内立刻禁用，防止连点排入多条命令。
-        self.feedback.setText("正在等待 ECU 响应…")
-        self.worker.submit("action", action)
+        self._result(True, "正在等待 ECU 响应…")
+        self.worker.submit("custom" if isinstance(action, bytes) else "action", action)
 
     def _busy_changed(self, busy):
         self.busy = busy
@@ -275,6 +379,7 @@ class MainWindow(QMainWindow):
         can_send = self.connected and not self.busy
         security_ready = can_send and s.session == 2 and now >= s.delay_until
         self.action_buttons["program"].setEnabled(can_send)
+        self.send_button.setEnabled(can_send and self.custom_payload is not None)
         self.default_button.setEnabled(can_send)
         self.action_buttons["seed"].setEnabled(security_ready)
         self.action_buttons["key"].setEnabled(security_ready and s.seed is not None)

@@ -57,14 +57,17 @@ class DiagnosticWorker(QThread):
                         self.client = DiagnosticClient(self.backend, self.log_entry.emit)
                         self.client.system_log(detail)
                         self.connection_changed.emit(True, detail)
-                        self.result.emit(True, "已连接，请点击第 1 步进入编程模式")
+                        self.result.emit(True, "已连接，选择快捷操作或输入自定义 UDS 指令。")
                     elif name == "disconnect":
                         self._disconnect()
                         self.result.emit(True, "已断开，诊断状态已清除")
-                    elif name == "action":
+                    elif name in ("action", "custom"):
                         if not self.client:
                             raise CanError("设备未连接")
-                        message = self.client.execute(value)
+                        if name == "custom":
+                            message = self.client.send_uds(value)
+                        else:
+                            message = self.client.execute(value)
                         self.client.system_log(message)
                         self.result.emit(True, message)
                 except CanError as exc:

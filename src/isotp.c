@@ -30,8 +30,11 @@ static bool send_flow_control(tp_t *tp, uint8_t flow_status)
     uint8_t frame[8] = {0};
 
     frame[0] = (uint8_t)(0x30U | flow_status);
-    frame[1] = RX_BS;
-    frame[2] = RX_STMIN;
+    if(flow_status == TP_TX_IDLE)
+    {
+        frame[1] = RX_BS;
+        frame[2] = RX_STMIN;
+    }
 
     if (!tp->send(frame))
     {

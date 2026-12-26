@@ -15,6 +15,9 @@ typedef enum
     BOOT_FLASH_VERIFY_ERROR
 } boot_flash_result_t;
 
+/* 保留最近一次命令结束时的原始 FSTAT，方便上板排查 ACCERR 等标志。 */
+extern volatile uint8_t g_boot_flash_fstat;
+
 /* 低层操作仅允许 App A/B 地址。上层必须确认目标是可更新的槽位。 */
 boot_flash_result_t boot_flash_erase_sector(uint32_t address);
 

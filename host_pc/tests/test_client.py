@@ -22,6 +22,56 @@ class ClientTests(unittest.TestCase):
         self.logs = []
         self.client = DiagnosticClient(self.backend, self.logs.append, self.clock)
 
+    def test_manual_requests_and_buttons_share_one_state(self):
+        self.client.send_uds(bytes.fromhex("10 02"))
+        self.client.send_uds(bytes.fromhex("27 01"))
+        self.assertEqual(self.client.state.seed, 0x12345678)
+        self.clock.value += 59
+        message = self.client.send_uds(bytes.fromhex("3e 00"))
+        self.assertIn("7E 00", message)
+        self.assertFalse(self.client.state.unlocked)
+        self.clock.value += 2
+        self.client.execute("key")
+        self.assertTrue(self.client.state.unlocked)
+        self.client.send_uds(bytes.fromhex("10 01"))
+        self.assertEqual(self.client.state.session, 1)
+        self.assertFalse(self.client.state.unlocked)
+        self.assertEqual([e.data for e in self.logs if e.direction == "TX"][2:3],
+                         ["02 3E 00 00 00 00 00 00"])
+
+    def test_manual_key_is_sent_verbatim_once(self):
+        self.client.execute("program")
+        self.client.execute("seed")
+        with self.assertRaises(NegativeResponse) as caught:
+            self.client.send_uds(bytes.fromhex("27 02 11 22 33 44"))
+        self.assertEqual(caught.exception.nrc, 0x35)
+        self.assertIsNone(self.client.state.seed)
+        self.assertFalse(self.client.state.unlocked)
+        self.assertEqual([e.uds for e in self.logs if e.direction == "TX"],
+                         ["10 02", "27 01", "27 02 11 22 33 44"])
+
+    def test_manual_unknown_service_and_invalid_length(self):
+        for request in (b"", bytes(8)):
+            with self.assertRaises(ProtocolError):
+                self.client.send_uds(request)
+        self.assertFalse(self.logs)
+        for request, nrc in (("27 01", 0x7F), ("10", 0x13), ("22 F1 89", 0x11), ("FF", 0x11)):
+            with self.assertRaises(NegativeResponse) as caught:
+                self.client.send_uds(bytes.fromhex(request))
+            self.assertEqual(caught.exception.nrc, nrc)
+
+    def test_manual_read_did_does_not_unlock(self):
+        class ReadBackend(SimulatedBackend):
+            def send_frame(inner, frame):
+                for reply in ("62 F1 90 01", "62 F1 89 02 03"):
+                    inner.pending.append(CanFrame(0x7E8, encode_single_frame(bytes.fromhex(reply))))
+        backend = ReadBackend()
+        backend.connect()
+        client = DiagnosticClient(backend)
+        result = client.send_uds(bytes.fromhex("22 F1 89"))
+        self.assertIn("62 F1 89 02 03", result)
+        self.assertIsNone(client.state.unlocked)
+
     def test_full_unlock_and_return_default(self):
         self.client.execute("program")
         self.assertEqual(self.client.state.session, 2)

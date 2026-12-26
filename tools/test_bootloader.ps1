@@ -27,6 +27,8 @@ if ($LASTEXITCODE -ne 0) { throw 'RAM ELF tests failed' }
 # 这些错误配置必须在编译前拒绝；没有选用任何实际测试扇区。
 $guards = @(
     @{ Name = 'boot_target'; Options = @{ EnableFlashTest = $true }; Error = 'only allowed' },
+    @{ Name = 'sim_cannot_write'; Options = @{ Target = 'FlashSim'; EnableFlashTest = $true; ConfirmReservedSector = $true; TestSectorAddress = 0x7E000 }; Error = 'only allowed' },
+    @{ Name = 'protect_tail'; Options = @{ Target = 'RamFlashTest'; EnableFlashTest = $true; ConfirmReservedSector = $true; TestSectorAddress = 0x7F000 }; Error = 'dedicated' },
     @{ Name = 'unconfirmed'; Options = @{ Target = 'RamFlashTest'; EnableFlashTest = $true }; Error = 'Confirm the reserved' },
     @{ Name = 'boot_address'; Options = @{ Target = 'RamFlashTest'; EnableFlashTest = $true; ConfirmReservedSector = $true }; Error = 'outside Boot' },
     @{ Name = 'disabled_address_selection'; Options = @{ Target = 'RamFlashTest'; ConfirmReservedSector = $true }; Error = 'default disabled' }
@@ -42,3 +44,22 @@ foreach ($guard in $guards) {
     if (-not $wasRejected) { throw "Unsafe configuration accepted: $($guard.Name)" }
     Write-Output "Guard passed: $($guard.Name)"
 }
+
+# 两组电脑测试均不访问 J-Link。第二组把真实地址映射到当前进程的私有内存。
+Push-Location $root
+try {
+    & $HostCompiler -std=c99 -Wall -Wextra -Werror -Isrc -Itools/flash_sim -DBOOT_FLASH_SIMULATION=1 `
+        tests/test_flash_sim.c src/boot_flash_test.c tools/flash_sim/flash_sim.c -o "$output/flash_sim.exe"
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to build simulator' }
+    & "$output/flash_sim.exe"
+    if ($LASTEXITCODE -ne 0) { throw 'Simulator failed' }
+    & $HostCompiler -std=c99 -Wall -Wextra -Werror -Isrc -DBOOT_FLASH_TEST_ENABLE=1 `
+        -DBOOT_FLASH_TEST_SECTOR_CONFIRMED=1 -DBOOT_FLASH_TEST_ADDRESS=0x7E000U `
+        tests/test_flash_smoke_enabled.c src/boot_flash_test.c -o "$output/flash_enabled.exe"
+    if ($LASTEXITCODE -ne 0) { throw 'Failed to build Flash protection tests' }
+    foreach ($scenario in @('normal','unknown-data','app-b-present','retained','erase-error',
+            'erase-readback-error','program-error','program-readback-error','program-tail-error','driver-verify-error')) {
+        & "$output/flash_enabled.exe" $scenario
+        if ($LASTEXITCODE -ne 0) { throw "Flash test failed: $scenario" }
+    }
+} finally { Pop-Location }

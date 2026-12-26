@@ -73,5 +73,11 @@ Release_RAM/
 # CAN learning command-line build
 build_can/
 build_flash_ram/
+build_flash_sim/
+/build_appa_diag/
+
+# Local build snapshots, bench captures and task notes
+/outputs/
+/.planning/
 __pycache__/
 *.pyc

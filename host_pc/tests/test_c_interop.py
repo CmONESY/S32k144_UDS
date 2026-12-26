@@ -9,13 +9,14 @@ from uds_console.protocol import (CanFrame, NegativeResponse, decode_single_fram
                                  encode_single_frame)
 
 BRIDGE = Path(__file__).resolve().parents[1] / "artifacts" / "ecu_bridge.exe"
+APP_BRIDGE = BRIDGE.with_name("appa_bridge.exe")
 
 
 class CBackend:
-    def __init__(self):
+    def __init__(self, bridge=BRIDGE):
         self.now_ms = 100
         self.pending = deque()
-        self.process = subprocess.Popen([str(BRIDGE)], stdin=subprocess.PIPE,
+        self.process = subprocess.Popen([str(bridge)], stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, text=True, bufsize=1)
 
     def send_frame(self, frame):
@@ -73,6 +74,31 @@ class CInteropTests(unittest.TestCase):
             self.client.execute("key")
         self.assertEqual(caught.exception.nrc, 0x35)
         self.assertIsNone(self.client.state.seed)
+
+    def test_boot_rejects_manual_tester_present(self):
+        for request in (b"\x3E\x00", b"\x3E\x80"):
+            with self.assertRaises(NegativeResponse) as caught:
+                self.client.send_uds(request)
+            self.assertEqual((caught.exception.sid, caught.exception.nrc), (0x3E, 0x11))
+
+    @unittest.skipUnless(APP_BRIDGE.is_file(), "compile App A bridge first")
+    def test_app_manual_tester_present_and_negative_responses(self):
+        app = CBackend(APP_BRIDGE)
+        self.addCleanup(app.close)
+        client = DiagnosticClient(app, timeout=0.04)
+        client.send_uds(bytes.fromhex("10 02"))
+        app.now_ms += 59000
+        self.assertIn("7E 00", client.send_uds(bytes.fromhex("3E 00")))
+        self.assertFalse(client.state.unlocked)
+        app.now_ms += 59000
+        self.assertIn("未确认", client.send_uds(bytes.fromhex("3E 80")))
+        app.now_ms += 59000
+        client.execute("seed")  # 两次保活使 App 的编程会话仍然有效。
+        self.assertIsNotNone(client.state.seed)
+        for text, nrc in (("22 F1 89", 0x11), ("3E 01", 0x12), ("3E", 0x13)):
+            with self.assertRaises(NegativeResponse) as caught:
+                client.send_uds(bytes.fromhex(text))
+            self.assertEqual(caught.exception.nrc, nrc)
 
 
 if __name__ == "__main__":

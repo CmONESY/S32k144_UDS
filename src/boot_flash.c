@@ -1,6 +1,10 @@
 #include "boot_flash.h"
 #include "boot_layout.h"
 
+#if defined(BOOT_FLASH_SIMULATION) && BOOT_FLASH_SIMULATION
+#error "The simulator must never link the real FTFC driver."
+#endif
+
 #include "device_registers.h"
 
 #include <stdbool.h>
@@ -10,6 +14,8 @@
 #define FTFC_PROGRAM_PHRASE_COMMAND 0x07U
 #define FTFC_CLEARABLE_ERRORS (FTFC_FSTAT_ACCERR_MASK | FTFC_FSTAT_FPVIOL_MASK | \
                                FTFC_FSTAT_RDCOLERR_MASK)
+
+volatile uint8_t g_boot_flash_fstat;
 
 /* 启动文件在复位时把 .code_ram 的内容复制到片上 SRAM。 */
 __attribute__((section(".code_ram"), noinline, used))
@@ -39,7 +45,8 @@ static boot_flash_result_t flash_command(uint32_t address, uint8_t command,
     uint32_t saved_primask;
     __asm volatile ("mrs %0, primask\n\tcpsid i" : "=r" (saved_primask) :: "memory");
 
-    if ((FTFC->FSTAT & FTFC_FSTAT_CCIF_MASK) == 0U)
+    g_boot_flash_fstat = FTFC->FSTAT;
+    if ((g_boot_flash_fstat & FTFC_FSTAT_CCIF_MASK) == 0U)
     {
         __asm volatile ("msr primask, %0" :: "r" (saved_primask) : "memory");
         return BOOT_FLASH_BUSY;
@@ -61,6 +68,7 @@ static boot_flash_result_t flash_command(uint32_t address, uint8_t command,
     }
 
     const uint8_t result = flash_launch_from_sram();
+    g_boot_flash_fstat = result;
 
     /* 清掉旧的 PFlash 缓存内容，后续读回才会看到刚写入的数据。 */
     if ((LMEM->PCCCR & LMEM_PCCCR_ENCACHE_MASK) != 0U)

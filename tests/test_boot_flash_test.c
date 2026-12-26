@@ -23,6 +23,8 @@ int main(void)
 {
     boot_flash_test_run_once();
     boot_flash_test_run_once();
+    boot_flash_test_inspect();
+    boot_flash_test_erase_pattern_once();
     assert(g_flash_test_status == BOOT_FLASH_TEST_DISABLED);
     return 0;
 }

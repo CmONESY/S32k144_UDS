@@ -59,6 +59,16 @@ class SimulatedBackend:
                 if request[1] & 0x80:
                     return
                 response = bytes([0x50, self.session, 0, 0x32, 1, 0xF4])
+        elif sid == 0x3E:
+            # 对齐 App A 的 tester_present()，Boot 当前不支持该服务。
+            if len(request) != 2:
+                response = negative(0x13)
+            elif request[1] & 0x7F:
+                response = negative(0x12)
+            elif request[1] & 0x80:
+                return
+            else:
+                response = b"\x7E\x00"
         elif sid == 0x27:
             if len(request) < 2:
                 response = negative(0x13)
