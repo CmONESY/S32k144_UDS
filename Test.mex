@@ -412,12 +412,24 @@
                   <data type="Version">1.0.0</data>
                </feature>
             </dependency>
+            <dependency resourceType="SWComponent" resourceId="platform.driver.lpi2c" description="工具链/IDE工程中未找到LPI2C Driver。工程不会被编译！" problem_level="2" source="Peripherals">
+               <feature name="enabled" evaluation="equal">
+                  <data type="Boolean">true</data>
+               </feature>
+            </dependency>
+            <dependency resourceType="SWComponent" resourceId="platform.driver.lpi2c" description="工具链/IDE工程不支持LPI2C Driver版本。所需值: ${required_value}, 实际值: ${actual_value}. 工程可能没有被正确编译。" problem_level="1" source="Peripherals">
+               <feature name="version" evaluation="equivalent">
+                  <data type="Version">1.0.0</data>
+               </feature>
+            </dependency>
          </dependencies>
          <generated_project_files>
             <file path="board/peripherals_flexTimer_pwm_1.c" update_enabled="true"/>
             <file path="board/peripherals_flexTimer_pwm_1.h" update_enabled="true"/>
             <file path="board/peripherals_flexcan_config_1.c" update_enabled="true"/>
             <file path="board/peripherals_flexcan_config_1.h" update_enabled="true"/>
+            <file path="board/peripherals_lpi2c_config_1.c" update_enabled="true"/>
+            <file path="board/peripherals_lpi2c_config_1.h" update_enabled="true"/>
             <file path="board/peripherals_lpit_config_1.c" update_enabled="true"/>
             <file path="board/peripherals_lpit_config_1.h" update_enabled="true"/>
             <file path="board/peripherals_lpuart_1.c" update_enabled="true"/>
@@ -612,6 +624,38 @@
                            <setting name="pnOn" value="false"/>
                         </struct>
                         <setting name="flexcan_state_name" value="flexcanState0"/>
+                     </config_set>
+                  </instance>
+                  <instance name="lpi2c_config_1" uuid="67dfb730-519f-4550-9353-435aaa2c057b" type="lpi2c_config" type_id="lpi2c" mode="general" peripheral="LPI2C0" enabled="true" comment="" custom_name_enabled="false" editing_lock="false">
+                     <config_set name="lpi2c">
+                        <array name="masterConfigurationLPI2C">
+                           <struct name="0">
+                              <setting name="name" value="lpi2c0_MasterConfig0"/>
+                              <setting name="readonly" value="false"/>
+                              <setting name="lpi2c_master_cfg_slaveAddress" value="0x3C"/>
+                              <setting name="lpi2c_master_cfg_is10bitAddr" value="false"/>
+                              <setting name="lpi2c_master_cfg_operatingMode" value="LPI2C_STANDARD_MODE"/>
+                              <setting name="lpi2c_master_cfg_baudRate" value="100000"/>
+                              <setting name="lpi2c_master_cfg_transferType" value="LPI2C_USING_INTERRUPTS"/>
+                              <setting name="lpi2c_master_cfg_dmaChannel" value="0"/>
+                              <setting name="lpi2c_master_cfg_masterCallback" value="NULL"/>
+                              <setting name="lpi2c_master_cfg_callbackParam" value="NULL"/>
+                           </struct>
+                        </array>
+                        <array name="slaveConfigurationLPI2C">
+                           <struct name="0">
+                              <setting name="name" value="lpi2c0_SlaveConfig0"/>
+                              <setting name="readonly" value="false"/>
+                              <setting name="lpi2c_slave_cfg_slaveAddress" value="0x32"/>
+                              <setting name="lpi2c_slave_cfg_is10bitAddr" value="false"/>
+                              <setting name="lpi2c_slave_cfg_operatingMode" value="LPI2C_STANDARD_MODE"/>
+                              <setting name="lpi2c_slave_cfg_slaveListening" value="true"/>
+                              <setting name="lpi2c_slave_cfg_transferType" value="LPI2C_USING_INTERRUPTS"/>
+                              <setting name="lpi2c_slave_cfg_dmaChannel" value="0"/>
+                              <setting name="lpi2c_slave_cfg_slaveCallback" value="NULL"/>
+                              <setting name="lpi2c_slave_cfg_callbackParam" value="NULL"/>
+                           </struct>
+                        </array>
                      </config_set>
                   </instance>
                </instances>

@@ -3,6 +3,7 @@
 #include "osif.h"
 #include "boot_tp.h"
 #include "boot_layout.h"
+#include "boot_display.h"
 
 volatile status_t g_board_status = STATUS_SUCCESS;
 volatile boot_jump_state_t g_boot_jump_state = BOOT_JUMP_IDLE;
@@ -54,6 +55,8 @@ int main(void)
         }
     }
 
+    /* 屏幕和温度模块独立工作，外设缺失不影响原来的 CAN 诊断。 */
+    boot_display_init();
     for (;;)
     {
         if (g_board_status == STATUS_SUCCESS)
@@ -63,8 +66,11 @@ int main(void)
         }
         key();
         led();
+        boot_display_poll(OSIF_GetMilliseconds(), g_uds_server.session,
+                          g_uds_server.security_unlocked);
     }
 }
+
 bool app_a_check(void)
 {
     /* APP_A_START 为 0x00008000，指向 App A 的向量表。
@@ -143,6 +149,8 @@ void boot_jump_app(void)
         g_boot_jump_state = BOOT_JUMP_CAN_DEINIT_FAILED;
         return;
     }
+
+    boot_display_deinit();
 
     /* 3. 关全局中断，再停止 Boot 的 LED 定时器和 OSIF 毫秒时基。
      * 否则 App 尚未初始化时，旧中断可能进入旧回调或打断 RAM 初始化。 */

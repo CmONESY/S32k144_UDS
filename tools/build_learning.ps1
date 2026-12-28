@@ -34,7 +34,9 @@ if ($ramTest) {
 }
 
 # Build the same local source folders used by the IDE, without generated makefiles.
-$sources = @(Get-ChildItem "$root/src", "$root/board", "$root/SDK" -Recurse -Filter *.c)
+# 与 Debug_FLASH 的 Source Location 一致，避免重复编译配置工具复制的驱动。
+$projectSdk = Join-Path $root 'SDK/S32K144_SDK_4.0.1'
+$sources = @(Get-ChildItem "$root/src", "$root/board", $projectSdk -Recurse -Filter *.c)
 if ($ramTest) {
     # 独立验证入口不启动 Boot/CAN/EEE；保留所有 SDK 源码，再由链接器删除未引用项。
     $sources = @($sources | Where-Object {
@@ -48,7 +50,7 @@ if ($ramTest) {
     }
 }
 $sources += Get-Item "$root/Project_Settings/Startup_Code/startup_S32K144.S"
-$headers = @(Get-ChildItem "$root/src", "$root/board", "$root/SDK" -Recurse -Filter *.h |
+$headers = @(Get-ChildItem "$root/src", "$root/board", $projectSdk -Recurse -Filter *.h |
     ForEach-Object DirectoryName | Sort-Object -Unique)
 $flags = @('-mcpu=cortex-m4', '-mthumb', '-mfpu=fpv4-sp-d16', '-mfloat-abi=hard',
     '-DCPU_S32K144HFT0VLLT', '-DCPU_S32K144', '-O1', '-g3', '-ffunction-sections',
@@ -80,16 +82,21 @@ $imageName = if ($sim) { 'FlashSim' } elseif ($ramTest) { 'FlashRamTest' } else 
 $linker = if ($ramTest) { 'S32K144_64_ram.ld' } else { 'S32K144_64_flash.ld' }
 $elf = Join-Path $output "$imageName.elf"
 $linkFlags = @()
-if ($ramTest) {
-    # 关闭宿主页对齐，否则 ELF 头会把首个 PT_LOAD 向下扩到不存在的 SRAM。
-    $linkFlags += '-Wl,-n'
-}
+# 与 S32DS 一致，按段对齐。
+$linkFlags += '-Wl,-n'
 & $Compiler @flags @objects -nostartfiles --specs=nano.specs --specs=nosys.specs `
     "-T$root/Project_Settings/Linker_Files/$linker" `
     '-Wl,--gc-sections' "-Wl,-Map=$output/$imageName.map" @linkFlags -o $elf
 if ($LASTEXITCODE -ne 0) { throw 'Link failed' }
 & (Join-Path (Split-Path $Compiler -Parent) 'arm-none-eabi-size.exe') $elf
 if ($LASTEXITCODE -ne 0) { throw 'Size check failed' }
+if (-not $ramTest) {
+    $copy = Join-Path (Split-Path $Compiler -Parent) 'arm-none-eabi-objcopy.exe'
+    & $copy -O ihex $elf "$output/Test.hex"
+    if ($LASTEXITCODE -ne 0) { throw 'HEX export failed' }
+    & $copy -O binary --gap-fill 0xFF $elf "$output/Test.bin"
+    if ($LASTEXITCODE -ne 0) { throw 'BIN export failed' }
+}
 if ($sim) {
     $symbols = & (Join-Path (Split-Path $Compiler -Parent) 'arm-none-eabi-nm.exe') $elf
     if ($LASTEXITCODE -ne 0 -or ($symbols -match 'flash_launch_from_sram|flash_command|boot_metadata_') -or

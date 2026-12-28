@@ -4,7 +4,7 @@
 补齐当前工程的 Boot 到 App A 跳转，由 KEY1 松开沿触发；保持 APPA/LD 不变，完成编译和反汇编检查，不自动烧录。
 
 ## Next Step
-代码与编译、反汇编检查已完成；由用户按扇区更新 Boot 后进行实板 KEY1 跳转验证。
+用户已确认 Boot 到 App A 实板跳转成功；后续先确认测试扇区，再验证 Flash 擦写。
 
 ## Current Phase
 Phase 3

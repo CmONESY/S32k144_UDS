@@ -23,6 +23,7 @@
 #include "peripherals_lpuart_2.h"
 #include "peripherals_flexTimer_pwm_1.h"
 #include "peripherals_flexcan_config_1.h"
+#include "peripherals_lpi2c_config_1.h"
 
 
 #endif /* SDK_PROJECT_CONFIG_H_ */
