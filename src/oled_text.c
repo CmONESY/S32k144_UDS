@@ -4,7 +4,7 @@
 /* 5x7 点阵，每个字节代表一列，最低位在上方。只保留本界面用到的字符。 */
 static const uint8_t font['Z' - ' ' + 1][5] = {
     ['-' - ' '] = {8,8,8,8,8},
-    ['.' - ' '] = {0,96,96,0,0},
+    ['/' - ' '] = {32,16,8,4,2},
     ['0' - ' '] = {62,81,73,69,62},
     ['1' - ' '] = {0,66,127,64,0},
     ['2' - ' '] = {98,81,73,73,70},
@@ -22,6 +22,7 @@ static const uint8_t font['Z' - ' ' + 1][5] = {
     ['E' - ' '] = {127,73,73,73,65},
     ['F' - ' '] = {127,9,9,9,1},
     ['G' - ' '] = {62,65,73,73,122},
+    ['H' - ' '] = {127,8,8,8,127},
     ['I' - ' '] = {0,65,127,65,0},
     ['K' - ' '] = {127,8,20,34,65},
     ['L' - ' '] = {127,64,64,64,64},
@@ -61,18 +62,12 @@ void oled_render_page(uint8_t pixels[128], const char *text, uint8_t page)
     }
 }
 
-/* 定点数格式化，不引入浮点 printf。例：-35 表示 -3.5 摄氏度。 */
-void oled_format_temp(char text[11], int16_t tenths)
+/* 0～240 km/h，去掉前导零。由 oled_render_page 根据字符串长度居中。 */
+void oled_format_speed(char text[11], uint16_t kmh)
 {
-    unsigned value = tenths < 0 ? -(int)tenths : tenths;
     unsigned n = 0;
-    if (tenths < 0) text[n++] = '-';
-    for (unsigned divisor = 10000; divisor >= 10; divisor /= 10) {
-        if (value >= divisor || divisor == 10) text[n++] = '0' + value / divisor % 10;
-    }
-    text[n++] = '.';
-    text[n++] = '0' + value % 10;
-    text[n++] = ' ';
-    text[n++] = 'C';
-    text[n] = 0;
+    if (kmh >= 100U) text[n++] = '0' + kmh / 100U;
+    if (kmh >= 10U)  text[n++] = '0' + (kmh / 10U) % 10U;
+    text[n++] = '0' + kmh % 10U;
+    memcpy(&text[n], " KM/H", sizeof(" KM/H"));
 }

@@ -4,6 +4,7 @@
 #include "boot_tp.h"
 #include "boot_layout.h"
 #include "boot_display.h"
+#include "speed_adc.h"
 
 volatile status_t g_board_status = STATUS_SUCCESS;
 volatile boot_jump_state_t g_boot_jump_state = BOOT_JUMP_IDLE;
@@ -55,8 +56,9 @@ int main(void)
         }
     }
 
-    /* 屏幕和温度模块独立工作，外设缺失不影响原来的 CAN 诊断。 */
+    /* ADC 独立采样，即使 OLED 掉线也不会停止 CAN 诊断。 */
     boot_display_init();
+    speed_adc_init(OSIF_GetMilliseconds());
     for (;;)
     {
         if (g_board_status == STATUS_SUCCESS)
@@ -66,8 +68,11 @@ int main(void)
         }
         key();
         led();
-        boot_display_poll(OSIF_GetMilliseconds(), g_uds_server.session,
-                          g_uds_server.security_unlocked);
+        const uint32_t now = OSIF_GetMilliseconds();
+        speed_adc_poll(now);
+        const bool ready = g_board_status == STATUS_SUCCESS;
+        boot_display_poll(now, ready ? g_uds_server.session : 0U,
+                          ready && g_uds_server.security_unlocked);
     }
 }
 
@@ -150,6 +155,7 @@ void boot_jump_app(void)
         return;
     }
 
+    speed_adc_deinit();
     boot_display_deinit();
 
     /* 3. 关全局中断，再停止 Boot 的 LED 定时器和 OSIF 毫秒时基。

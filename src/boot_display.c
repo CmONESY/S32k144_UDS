@@ -1,8 +1,13 @@
 #include "boot_display.h"
 #include "oled_text.h"
-#include "ambient.h"
+#include "speed_adc.h"
 #include "sdk_project_config.h"
 #include "osif.h"
+
+/* 正常构建显示真实状态。仅拍照固件用 -DBOOT_PHOTO_DEMO=1 启用 KEY2。 */
+#ifndef BOOT_PHOTO_DEMO
+#define BOOT_PHOTO_DEMO 0
+#endif
 
 /* 仅在 Boot 中使用。SSD1306 128x64，地址由 S32DS 主机配置指定 (0x3C)。 */
 static lpi2c_master_state_t iic_state;
@@ -22,8 +27,43 @@ static const uint8_t off_cmd[] = {0x00, 0xAE};
 /* 中断异步发送期间，缓冲区必须一直有效。 */
 static uint8_t cursor[] = {0x00, 0xB0, 0x00, 0x10};
 static uint8_t line[129] = {0x40};
-static char temperature[11];
+#if BOOT_PHOTO_DEMO
+/* 只替换 OLED 文本。四屏都运行在 Boot，不能把预设画面当作 UDS 应答。 */
+static const char *const scenes[][4] = {
+    { "BOOT DEMO",  "DEFAULT", "LOCKED",   "82 KM/H"  },
+    { "BOOT DEMO",  "PROGRAM", "UNLOCKED", "54 KM/H"  },
+    { "APP A DEMO", "DEFAULT", "LOCKED",   "54 KM/H"  },
+    { "APP A DEMO", "DEFAULT", "LOCKED",   "120 KM/H" }
+};
+static const char *const *rows;
+static unsigned scene;
+static bool key2_candidate, key2_stable;
+static uint32_t key2_changed_at;
+
+/* KEY2 接 PTC13，按下为低电平。只在稳定按下时换页，长按不连翻。 */
+static bool key2_pressed(void)
+{
+    return (PINS_DRV_ReadPins(KEY2_PORT) & (1UL << KEY2_PIN)) == 0U;
+}
+
+static void key2_poll(uint32_t now)
+{
+    const bool pressed = key2_pressed();
+    if (pressed != key2_candidate) {
+        key2_candidate = pressed;
+        key2_changed_at = now;
+    }
+    if (key2_candidate != key2_stable && now - key2_changed_at >= 20U) {
+        key2_stable = key2_candidate;
+        if (key2_stable) {
+            scene = (scene + 1U) % (sizeof(scenes) / sizeof(scenes[0]));
+        }
+    }
+}
+#else
+static char speed_text[11];
 static const char *rows[4];
+#endif
 static uint8_t page;
 static uint32_t last_ms;
 static bool sending;
@@ -42,15 +82,30 @@ void boot_display_init(void)
     lpi2c_init();
     step = POWER_UP;
     last_ms = OSIF_GetMilliseconds();
+#if BOOT_PHOTO_DEMO
+    scene = 0U;
+    /* 即使上电时按住了 KEY2，也从第一屏开始。 */
+    key2_candidate = key2_pressed();
+    key2_stable = key2_candidate;
+    key2_changed_at = last_ms;
+#endif
 }
 
 static void begin_frame(uint8_t session, bool unlocked)
 {
+#if BOOT_PHOTO_DEMO
+    (void)session;
+    (void)unlocked;
+    /* 每次开始刷整屏时才切换指针，避免八页跨两张画面。 */
+    rows = scenes[scene];
+#else
     rows[0] = "BOOT";
     rows[1] = session == 2U ? "PROGRAM" : session == 1U ? "DEFAULT" : "CAN ERROR";
     rows[2] = unlocked ? "UNLOCKED" : "LOCKED";
-    oled_format_temp(temperature, g_temp_tenths);
-    rows[3] = g_temp_valid ? temperature : "TEMP --.-";
+    /* 每屏取一次快照，防止上下两页的数字来自不同采样时刻。 */
+    oled_format_speed(speed_text, g_speed_kmh);
+    rows[3] = g_speed_valid ? speed_text : "--- KM/H";
+#endif
     page = 0U;
     step = SET_PAGE;
 }
@@ -67,6 +122,10 @@ static void retry_later(status_t error, uint32_t now)
 void boot_display_poll(uint32_t now, uint8_t session, bool unlocked)
 {
     status_t status;
+#if BOOT_PHOTO_DEMO
+    /* 发送中和两屏之间也要扫描，避免漏掉短按。 */
+    key2_poll(now);
+#endif
     if (sending) {
         status = LPI2C_DRV_MasterGetTransferStatus(INST_LPI2C0, NULL);
         if (status == STATUS_BUSY) {
@@ -123,7 +182,8 @@ void boot_display_poll(uint32_t now, uint8_t session, bool unlocked)
         step = IDLE;
         return;
     case IDLE:
-        if (now - last_ms >= 400U && !ambient_poll(now)) begin_frame(session, unlocked);
+        /* 100 kHz 下传完一屏约需 100 ms，再等 80 ms，方便观察旋钮变化。 */
+        if (now - last_ms >= 80U) begin_frame(session, unlocked);
         return;
     default:
         return;

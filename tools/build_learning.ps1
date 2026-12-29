@@ -1,6 +1,6 @@
 param(
     [string]$Compiler = 'D:/S32kDesignStudio/S32DS/build_tools/gcc_v9.2/gcc-9.2-arm32-eabi/bin/arm-none-eabi-gcc.exe',
-    [ValidateSet('Boot', 'RamFlashTest', 'FlashSim')]
+    [ValidateSet('Boot', 'PhotoDemo', 'RamFlashTest', 'FlashSim')]
     [string]$Target = 'Boot',
     [uint32]$TestSectorAddress = 0,
     [switch]$EnableFlashTest,
@@ -10,8 +10,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $sim = $Target -eq 'FlashSim'
-$ramTest = $Target -ne 'Boot'
-$output = Join-Path $root $(if ($sim) { 'build_flash_sim' } elseif ($ramTest) { 'build_flash_ram' } else { 'build_can' })
+$ramTest = $Target -in @('RamFlashTest', 'FlashSim')
+$photo = $Target -eq 'PhotoDemo'
+# 演示固件单独输出，保留正常 Boot 的 ELF、HEX 和 BIN。
+$output = Join-Path $root $(if ($photo) { 'outputs/boot_photo' } elseif ($sim) { 'build_flash_sim' } elseif ($ramTest) { 'build_flash_ram' } else { 'build_can' })
 if (-not (Test-Path -LiteralPath $Compiler)) { throw "Compiler not found: $Compiler" }
 if ($Target -ne 'RamFlashTest' -and ($EnableFlashTest -or $ConfirmReservedSector -or $TestSectorAddress -ne 0)) {
     throw 'Flash-test options are only allowed for -Target RamFlashTest.'
@@ -59,6 +61,7 @@ $flags = @('-mcpu=cortex-m4', '-mthumb', '-mfpu=fpv4-sp-d16', '-mfloat-abi=hard'
 $compilerRoot = Split-Path (Split-Path $Compiler -Parent) -Parent
 $newlib = Join-Path $compilerRoot 'arm-none-eabi/newlib'
 if (Test-Path -LiteralPath $newlib) { $flags += "--sysroot=$newlib" }
+if ($photo) { $flags += '-DBOOT_PHOTO_DEMO=1' }
 if ($sim) { $flags += @('-DBOOT_FLASH_SIMULATION=1', "-I$root/tools/flash_sim") }
 if ($ramTest -and $EnableFlashTest) {
     $flags += '-DBOOT_FLASH_TEST_ENABLE=1'
@@ -78,7 +81,7 @@ foreach ($source in $sources) {
     if ($LASTEXITCODE -ne 0) { throw "Compile failed: $($source.FullName)" }
     $objects += $obj
 }
-$imageName = if ($sim) { 'FlashSim' } elseif ($ramTest) { 'FlashRamTest' } else { 'Test' }
+$imageName = if ($photo) { 'BootPhoto' } elseif ($sim) { 'FlashSim' } elseif ($ramTest) { 'FlashRamTest' } else { 'Test' }
 $linker = if ($ramTest) { 'S32K144_64_ram.ld' } else { 'S32K144_64_flash.ld' }
 $elf = Join-Path $output "$imageName.elf"
 $linkFlags = @()
@@ -92,9 +95,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Link failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Size check failed' }
 if (-not $ramTest) {
     $copy = Join-Path (Split-Path $Compiler -Parent) 'arm-none-eabi-objcopy.exe'
-    & $copy -O ihex $elf "$output/Test.hex"
+    & $copy -O ihex $elf "$output/$imageName.hex"
     if ($LASTEXITCODE -ne 0) { throw 'HEX export failed' }
-    & $copy -O binary --gap-fill 0xFF $elf "$output/Test.bin"
+    & $copy -O binary --gap-fill 0xFF $elf "$output/$imageName.bin"
     if ($LASTEXITCODE -ne 0) { throw 'BIN export failed' }
 }
 if ($sim) {

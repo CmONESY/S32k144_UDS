@@ -14,7 +14,11 @@ $flags = @('-mcpu=cortex-m4', '-mthumb', '-mfpu=fpv4-sp-d16', '-mfloat-abi=hard'
     '-DCPU_S32K144HFT0VLLT', '-DCPU_S32K144', '-O1', '-g3', '-ffunction-sections',
     '-fdata-sections', '-fshort-enums', '-fno-jump-tables', '-funsigned-char',
     '-fno-common', '-Wall', '-Wextra', "--sysroot=$newlib")
-$sourceFolders = @("$project/src", "$project/board", "$project/SDK")
+# 与 APPA 的 Debug_FLASH 保持一致。版本目录已有启动文件、OSIF、CAN、LPIT 等，
+# 仅 LPI2C 驱动来自新生成的目录，否则同一个函数会被链接两次。
+$sourceFolders = @("$project/src", "$project/board", "$project/SDK/S32K144_SDK_4.0.1",
+                   "$project/SDK/platform/drivers/src/lpi2c")
+$flags += "-I$project/SDK/platform/drivers/inc"
 $headers = Get-ChildItem $sourceFolders -Recurse -Filter *.h |
     ForEach-Object DirectoryName | Sort-Object -Unique
 foreach ($header in $headers) { $flags += "-I$header" }
