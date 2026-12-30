@@ -42,7 +42,7 @@ instance:
     - flexcanCfg:
       - name: 'flexcanInitConfig0'
       - readonly: 'false'
-      - flexcan_cfg_flexcanMode: 'FLEXCAN_LOOPBACK_MODE'
+      - flexcan_cfg_flexcanMode: 'FLEXCAN_NORMAL_MODE'
       - flexcan_cfg_fd_enable: 'false'
       - flexcan_cfg_payload: 'FLEXCAN_PAYLOAD_SIZE_8'
       - flexcan_cfg_max_num_mb: '32'
@@ -50,14 +50,14 @@ instance:
       - flexcan_cfg_is_rx_fifo_needed: 'false'
       - flexcan_cfg_transfer_type: 'FLEXCAN_RXFIFO_USING_INTERRUPTS'
       - flexcan_cfg_rxFifoDMAChannel: '0'
-      - flexcan_cfg_pe_clock: 'FLEXCAN_CLK_SOURCE_PERIPH'
+      - flexcan_cfg_pe_clock: 'FLEXCAN_CLK_SOURCE_OSC'
       - flexcan_bitrate2ts: 'false'
       - flexcan_cfg_time_segments1:
         - flexcan_cfg_bitrate:
           - flexcan_cfg_propSeg: '7'
           - flexcan_cfg_phaseSeg1: '4'
           - flexcan_cfg_phaseSeg2: '1'
-          - flexcan_cfg_preDivider: '5'
+          - flexcan_cfg_preDivider: '0'
           - flexcan_cfg_rJumpwidth: '1'
     - flexcanPN:
       - pnOn: 'false'
@@ -77,7 +77,7 @@ instance:
 flexcan_state_t flexcanState0;
 
 flexcan_user_config_t flexcanInitConfig0 = {
-  .flexcanMode = FLEXCAN_LOOPBACK_MODE,
+  .flexcanMode = FLEXCAN_NORMAL_MODE,
   .fd_enable = false,
   .payload = FLEXCAN_PAYLOAD_SIZE_8,
   .max_num_mb = 32UL,
@@ -85,12 +85,12 @@ flexcan_user_config_t flexcanInitConfig0 = {
   .is_rx_fifo_needed = false,
   .transfer_type = FLEXCAN_RXFIFO_USING_INTERRUPTS,
   .rxFifoDMAChannel = 0U,
-  .pe_clock = FLEXCAN_CLK_SOURCE_PERIPH,
+  .pe_clock = FLEXCAN_CLK_SOURCE_OSC,
   .bitrate = {
     .propSeg = 7UL,
     .phaseSeg1 = 4UL,
     .phaseSeg2 = 1UL,
-    .preDivider = 5UL,
+    .preDivider = 0UL,
     .rJumpwidth = 1UL
   }
 };

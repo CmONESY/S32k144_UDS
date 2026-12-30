@@ -23,3 +23,5 @@ foreach ($case in $cases) {
 }
 & (Join-Path $output 'app_diag.exe') init-error
 if ($LASTEXITCODE -ne 0) { throw 'App CAN initialization failure test failed' }
+& (Join-Path $output 'app_diag.exe') no-sosc
+if ($LASTEXITCODE -ne 0) { throw 'App SOSC readiness test failed' }

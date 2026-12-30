@@ -206,9 +206,14 @@ void led(void)
 }
 void can0_init(void)
 {
-    flexcan_user_config_t config = flexcanInitConfig0;
-    config.flexcanMode = FLEXCAN_NORMAL_MODE;
-    g_board_status = FLEXCAN_DRV_Init(INST_FLEXCAN_CONFIG_1, &flexcanState0, &config);
+    /* CAN0 使用板载 8 MHz 晶振，系统仍用 FIRC。
+     * 8 MHz / (0 + 1) / 16 TQ = 500 kbit/s，采样点 87.5%。 */
+    if ((SCG->SOSCCSR & SCG_SOSCCSR_SOSCVLD_MASK) == 0U)
+    {
+        g_board_status = STATUS_ERROR;
+        return;
+    }
+    g_board_status = FLEXCAN_DRV_Init(INST_FLEXCAN_CONFIG_1, &flexcanState0, &flexcanInitConfig0);
 }
 void lpit0(void)
 {

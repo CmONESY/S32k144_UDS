@@ -4,13 +4,21 @@
 #include "status.h"
 #define INST_FLEXCAN_CONFIG_1 0U
 #define FLEXCAN_NORMAL_MODE 0U
+#define FLEXCAN_CLK_SOURCE_OSC 0U
 #define FLEXCAN_CLK_SOURCE_PERIPH 1U
+#define SCG_SOSCCSR_SOSCVLD_MASK (1UL << 24)
+typedef struct { uint32_t SOSCCSR; } SCG_Type;
+extern SCG_Type fake_scg;
+#define SCG (&fake_scg)
 #define FLEXCAN_MSG_ID_STD 0U
 #define PORT_MUX_ALT5 5U
 typedef struct { unsigned unused; } PORT_Type;
 extern PORT_Type fake_porte;
 #define PORTE (&fake_porte)
-typedef struct { uint32_t flexcanMode, pe_clock; } flexcan_user_config_t;
+typedef struct {
+    uint32_t flexcanMode, pe_clock;
+    struct { uint32_t preDivider; } bitrate;
+} flexcan_user_config_t;
 typedef struct { unsigned unused; } flexcan_state_t;
 typedef struct { uint32_t msg_id_type, data_length; } flexcan_data_info_t;
 typedef struct { uint32_t msgId, dataLen; uint8_t data[8]; } flexcan_msgbuff_t;

@@ -6,7 +6,9 @@
 #include <string.h>
 
 PORT_Type fake_porte;
-flexcan_user_config_t flexcanInitConfig0 = {99U, 99U};
+SCG_Type fake_scg = {SCG_SOSCCSR_SOSCVLD_MASK};
+flexcan_user_config_t flexcanInitConfig0 = {99U, FLEXCAN_CLK_SOURCE_PERIPH, {5U}};
+static unsigned init_calls;
 flexcan_state_t flexcanState0;
 static flexcan_msgbuff_t *rx_buffer;
 static status_t transfer = STATUS_BUSY;
@@ -28,7 +30,9 @@ status_t FLEXCAN_DRV_Init(uint32_t instance, flexcan_state_t *state,
 {
     assert(instance == 0U && state == &flexcanState0);
     assert(config->flexcanMode == FLEXCAN_NORMAL_MODE);
-    assert(config->pe_clock == FLEXCAN_CLK_SOURCE_PERIPH);
+    ++init_calls;
+    assert(config->pe_clock == FLEXCAN_CLK_SOURCE_OSC);
+    assert(config->bitrate.preDivider == 0U);
     return fail_init ? STATUS_ERROR : STATUS_SUCCESS;
 }
 status_t FLEXCAN_DRV_ConfigRxMb(uint32_t instance, uint32_t mb,
@@ -86,14 +90,18 @@ static void inject(const uint8_t data[8], const uint8_t expected[8])
 int main(int argc, char **argv)
 {
     fail_init = argc == 2 && !strcmp(argv[1], "init-error");
+    const bool no_sosc = argc == 2 && !strcmp(argv[1], "no-sosc");
+    if (no_sosc) fake_scg.SOSCCSR = 1U; /* 已使能，尚未稳定 */
     const bool ready = app_diag_init();
     assert(mux_count == 2U);
-    if (fail_init)
+    assert(init_calls == (no_sosc ? 0U : 1U));
+    if (fail_init || no_sosc)
     {
         assert(!ready && !g_app_diag_ready && g_app_diag_status == STATUS_ERROR);
         app_diag_poll();
         assert(sends == 0U && g_app_tp_received == 0U);
-        puts("Passed: app CAN initialization failure");
+        puts(no_sosc ? "Passed: no CAN init without valid SOSC" :
+                       "Passed: app CAN initialization failure");
         return 0;
     }
     assert(ready && g_app_diag_ready && g_app_diag_status == STATUS_SUCCESS);

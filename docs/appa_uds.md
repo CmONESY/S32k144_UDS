@@ -20,8 +20,10 @@ CAN0接收邮箱1
 ```
 
 配置：经典CAN、标准11位ID、500kbit/s；请求`0x7E0`，应答及FC使用`0x7E8`。
-当前实际RUN时钟为FIRC 48MHz。适配层显式选择`NORMAL`和`PERIPH`，
-结合现有位时序得到48MHz/6/16=500kbit/s。
+系统继续使用 FIRC。Boot 和 App A 的 CAN0 均使用板载 8 MHz 晶振（SOSC），
+设置 `NORMAL`、`FLEXCAN_CLK_SOURCE_OSC`、`preDivider=0`，每位 16 TQ，
+位速率 8 MHz / 1 / 16 = 500 kbit/s，采样点 87.5%。
+若 SOSCVLD 为 0，跳过 CAN 初始化并报告 STATUS_ERROR。
 PTE4/PTE5的ALT5复用在`app_diag_init()`内显式设置，不依赖Boot遗留的引脚配置。
 
 ## 代码在哪里
